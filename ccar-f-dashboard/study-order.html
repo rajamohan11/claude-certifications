@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CCAR-F: foundations-first study order (proposal)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#001E60;--indigo:#4A12F0;--magenta:#D00AFF;--slate:#4F6193;--teal:#04736C;--sky:#3778F5;--orange:#DC3508;--bg:#F6F5FB;--line:#C8C7E2;--night:#28334A}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Outfit',Arial,sans-serif;background:var(--bg);color:var(--night);line-height:1.5}
+header{background:linear-gradient(90deg,var(--navy),var(--indigo) 60%,var(--magenta));color:#fff;padding:18px 28px}
+header h1{margin:0;font-weight:300;font-size:26px}
+header p{margin:2px 0 0;font-weight:300;opacity:.9;font-size:14px}
+main{max-width:1100px;margin:0 auto;padding:22px 28px 60px}
+h2{font-weight:300;color:var(--navy);margin:28px 0 10px;font-size:24px}
+h3{font-weight:500;color:var(--navy);margin:0 0 6px;font-size:17px}
+a{color:var(--indigo)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:12px 0}
+.note{border-left:4px solid var(--orange);background:#fff;padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0}
+.muted{color:var(--slate);font-size:13px}
+.chain{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.chain span.step{background:#fff;border:1.5px solid var(--indigo);color:var(--navy);border-radius:999px;padding:6px 14px;font-weight:500;font-size:14px}
+.chain span.arrow{color:var(--slate);font-weight:600}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:14px}
+th{font-weight:500;color:var(--slate);font-size:12px;text-transform:uppercase;letter-spacing:.04em;text-align:left;background:#fff;border-bottom:2px solid var(--line);padding:9px 10px}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+.tag{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:600;border:1px solid var(--line);background:var(--bg);color:var(--navy);margin-right:4px}
+.moved{color:var(--orange);font-weight:600}
+.same{color:var(--teal);font-weight:600}
+.review td{background:#EEF3FF}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.tabs button{background:#fff;border:1.5px solid var(--indigo);color:var(--indigo);border-radius:999px;padding:6px 14px;font:inherit;font-weight:600;font-size:12px;letter-spacing:.05em;text-transform:uppercase;cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--indigo);color:#fff}
+</style>
+</head>
+<body>
+<header>
+  <h1>CCAR-F: foundations-first study order</h1>
+  <p>A proposal. It does not change your syllabus, progress or notes. The dashboard is unchanged.</p>
+</header>
+<main>
+  <p><a href="index.html">&larr; Back to the dashboard</a> (opens your current plan, which is untouched)</p>
+
+  <div class="note">
+    <b>Status: proposal only.</b> Built 2026-12-23 from the task list in the dashboard (30 tasks, domain weights 27, 18, 20, 20, 15 percent, exam guide v0.2). It is my suggested reordering, not part of the official guide. The day-by-day split is an estimate, not a tested schedule.
+  </div>
+
+  <h2>Why this order</h2>
+  <div class="card">
+    <p>Multi-agent work (tasks 1.2, 1.3, 1.7) is the most advanced part of Domain 1. It combines pieces taught elsewhere: tools, the loop, structured output, hooks, and context. Your current plan reaches multi-agent on Days 2 to 3, before most of those are in place. This order builds the pieces first so multi-agent becomes a combination, not a new concept.</p>
+    <div class="chain" aria-label="Dependency chain">
+      <span class="step">Tools</span><span class="arrow" aria-hidden="true">&rarr;</span>
+      <span class="step">The loop</span><span class="arrow" aria-hidden="true">&rarr;</span>
+      <span class="step">Structured output</span><span class="arrow" aria-hidden="true">&rarr;</span>
+      <span class="step">Hooks and control</span><span class="arrow" aria-hidden="true">&rarr;</span>
+      <span class="step">Context</span><span class="arrow" aria-hidden="true">&rarr;</span>
+      <span class="step">Multi-agent</span>
+    </div>
+    <p class="muted">Domain 1 (27%) is not left for last. Its basics (loop, hooks, decomposition) come early. Only the multi-agent core waits. Rule of thumb: if you cannot explain a concept without saying "it uses X" where you do not know X, go back and learn X first.</p>
+  </div>
+
+  <h2>Phases</h2>
+  <table>
+    <thead><tr><th>Phase</th><th>Focus</th><th>Tasks</th><th>Why in this slot</th></tr></thead>
+    <tbody id="phases"></tbody>
+  </table>
+
+  <h2>Day-by-day (14 days, same length as your current plan)</h2>
+  <p class="muted">The "Current plan day" column shows where each task sits in your existing plan, so you can compare. Orange means it moves.</p>
+  <div class="tabs" role="group" aria-label="Filter days">
+    <button type="button" data-f="all" aria-pressed="true">All days</button>
+    <button type="button" data-f="moved" aria-pressed="false">Only moved tasks</button>
+  </div>
+  <table>
+    <thead><tr><th>Day</th><th>Theme</th><th>Tasks</th><th>Hands-on idea</th></tr></thead>
+    <tbody id="days"></tbody>
+  </table>
+
+  <h2>Task map: new day versus current plan</h2>
+  <table>
+    <thead><tr><th>Task</th><th>Title</th><th>Domain</th><th>New day</th><th>Current plan day</th><th>Change</th></tr></thead>
+    <tbody id="map"></tbody>
+  </table>
+
+  <h2>Caveats</h2>
+  <div class="card">
+    <ul>
+      <li>Domain weights and the task list come from your dashboard (guide v0.2, June 30, 2026). Check Skilljar for the current guide version.</li>
+      <li>Day 7 is a review checkpoint, as in your current plan. Day 14 is the mock exam and gap analysis, unchanged.</li>
+      <li>The hands-on ideas reuse your existing portfolio labs and the loops lab. They are suggestions, not the guide's official exercise steps.</li>
+      <li>If you adopt this order, the dashboard's Days tab will still show the old plan until you change it yourself.</li>
+    </ul>
+  </div>
+</main>
+
+<script>
+const TASKS = {
+ '1.1':['Design and implement agentic loops for autonomous task execution',1,1],
+ '1.2':['Orchestrate multi-agent systems with coordinator-subagent patterns',1,2],
+ '1.3':['Configure subagent invocation, context passing, and spawning',1,3],
+ '1.4':['Implement multi-step workflows with enforcement and handoff patterns',1,3],
+ '1.5':['Apply Agent SDK hooks for tool call interception and data normalization',1,4],
+ '1.6':['Design task decomposition strategies for complex workflows',1,4],
+ '1.7':['Manage session state, resumption, and forking',1,4],
+ '2.1':['Design effective tool interfaces with clear descriptions and boundaries',2,5],
+ '2.2':['Implement structured error responses for MCP tools',2,5],
+ '2.3':['Distribute tools appropriately across agents and configure tool choice',2,6],
+ '2.4':['Integrate MCP servers into Claude Code and agent workflows',2,6],
+ '2.5':['Select and apply built-in tools (Read, Write, Edit, Bash, Grep, Glob) effectively',2,6],
+ '3.1':['Configure CLAUDE.md files with appropriate hierarchy, scoping, and modular organization',3,8],
+ '3.2':['Create and configure custom slash commands and skills',3,8],
+ '3.3':['Apply path-specific rules for conditional convention loading',3,8],
+ '3.4':['Determine when to use plan mode vs direct execution',3,9],
+ '3.5':['Apply iterative refinement techniques for progressive improvement',3,9],
+ '3.6':['Integrate Claude Code into CI/CD pipelines',3,9],
+ '4.1':['Design prompts with explicit criteria to improve precision and reduce false positives',4,10],
+ '4.2':['Apply few-shot prompting to improve output consistency and quality',4,10],
+ '4.3':['Enforce structured output using tool use and JSON schemas',4,10],
+ '4.4':['Implement validation, retry, and feedback loops for extraction quality',4,11],
+ '4.5':['Design efficient batch processing strategies',4,11],
+ '4.6':['Design multi-instance and multi-pass review architectures',4,11],
+ '5.1':['Manage conversation context to preserve critical information across long interactions',5,12],
+ '5.2':['Design effective escalation and ambiguity resolution patterns',5,12],
+ '5.3':['Implement error propagation strategies across multi-agent systems',5,12],
+ '5.4':['Manage context effectively in large codebase exploration',5,13],
+ '5.5':['Design human review workflows and confidence calibration',5,13],
+ '5.6':['Preserve information provenance and handle uncertainty in multi-source synthesis',5,13]
+};
+// Current plan day for 1.1 is Days 1 and 2; Day 2 is used here.
+
+const PHASES = [
+ ['1. Primitives','Tool descriptions, structured errors',['2.1','2.2'],'Everything else calls tools. Selection and error handling are the base of every agent.'],
+ ['2. The loop','Agent loop and stop_reason',['1.1'],'You have done the Lab A and loops work. Consolidate it here.'],
+ ['3. Reliable output','Prompt criteria, few-shot, tool_use schemas, retry loops',['4.1','4.2','4.3','4.4'],'Structured output is how agents return results that code can trust.'],
+ ['4. Control','Hooks, enforcement, decomposition',['1.4','1.5','1.6'],'Hooks are the guarantees you add to anything built in phases 1 to 3.'],
+ ['5. Context and reliability','Context, escalation, error propagation, human review, provenance',['5.1','5.2','5.3','5.5','5.6'],'Needed before multi-agent, because subagents pass context to each other.'],
+ ['6. Multi-agent','Coordinator, subagents, sessions, tool distribution, large codebases',['1.2','1.3','1.7','2.3','5.4'],'A combination of earlier pieces, not a new concept.'],
+ ['7. Tooling around it','MCP, built-in tools, Claude Code config, plan mode, CI',['2.4','2.5','3.1','3.2','3.3','3.4','3.5','3.6'],'Mostly independent and lighter, so it fits late. Domain 3 (20%) is steady points.'],
+ ['8. Close out','Batches and multi-pass review, then mock exam',['4.5','4.6'],'Review and gap analysis (Day 14).']
+];
+
+const DAYS = [
+ {n:1,t:'Orientation and baseline quiz',tasks:[],hands:'Read exam guide pp.1 to 4, take the baseline quiz. Same as your current Day 1.'},
+ {n:2,t:'Tools: the foundation',tasks:['2.1','2.2'],hands:'Lab A tools: compare normal vs --vague tool descriptions; read tools.mjs error categories.'},
+ {n:3,t:'The loop and structured output',tasks:['1.1','4.3'],hands:'Run loops.mjs (turn, goal) with --mock; read how stop_reason drives the loop.'},
+ {n:4,t:'Prompting and extraction quality',tasks:['4.1','4.2','4.4'],hands:'Write a criteria prompt and a few-shot example for the stock-check summary; add a validate-and-retry step.'},
+ {n:5,t:'Control: hooks, enforcement, decomposition',tasks:['1.4','1.5','1.6'],hands:'Read hooks.mjs (block over-limit order); add a new prerequisite rule and test it.'},
+ {n:6,t:'Context and escalation',tasks:['5.1','5.2'],hands:'Lab A scenario 6 (human handoff); inspect the structured handoff fields.'},
+ {n:7,t:'Checkpoint: review of phases 1 to 5 so far',tasks:[],review:true,hands:'No new build. Quiz on domains covered so far (1.1, 1.4 to 1.6, 2.1, 2.2, 4.1 to 4.4, 5.1, 5.2) and fix weak spots.'},
+ {n:8,t:'Error propagation, human review, provenance',tasks:['5.3','5.5','5.6'],hands:'Add source and date to every number in a tool result; list what you would show a human reviewer.'},
+ {n:9,t:'Multi-agent core',tasks:['1.2','1.3'],hands:'Sketch a coordinator with one subagent per ticker for the stock check; pass context explicitly.'},
+ {n:10,t:'Sessions, tool distribution, large codebases',tasks:['1.7','2.3','5.4'],hands:'Decide which tools each subagent gets; try tool_choice options in a small call.'},
+ {n:11,t:'MCP, built-in tools, CLAUDE.md',tasks:['2.4','2.5','3.1'],hands:'Read your project CLAUDE.md files as examples; configure one MCP server.'},
+ {n:12,t:'Skills, path rules, plan mode',tasks:['3.2','3.3','3.4'],hands:'Use the status-report skill folder; add one path-specific rule; try plan mode on a change.'},
+ {n:13,t:'Refinement, CI, batches, multi-pass review',tasks:['3.5','3.6','4.5','4.6'],hands:'Try claude -p with JSON output; design a batch job for the watchlist.'},
+ {n:14,t:'Full mock exam and gap analysis',tasks:[],hands:'Mock tab, then list your three weakest tasks. Same as your current Day 14.'}
+];
+
+const newDay = {};
+DAYS.forEach(d=>d.tasks.forEach(t=>newDay[t]=d.n));
+const dtag = id=>`<span class="tag">${id}</span>`;
+const esc = s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+document.getElementById('phases').innerHTML = PHASES.map(p=>
+  `<tr><td><b>${esc(p[0])}</b></td><td>${esc(p[1])}</td><td>${p[2].map(dtag).join('')}</td><td>${esc(p[3])}</td></tr>`).join('');
+
+function renderDays(filter){
+  const rows = DAYS.filter(d=>filter==='all' || d.tasks.some(t=>newDay[t]!==TASKS[t][2]));
+  document.getElementById('days').innerHTML = rows.map(d=>
+    `<tr class="${d.review?'review':''}"><td><b>Day ${d.n}</b></td><td>${esc(d.t)}</td><td>${d.tasks.length?d.tasks.map(t=>{
+      const moved = newDay[t]!==TASKS[t][2];
+      return dtag(t)+(moved?'':'');
+    }).join(''):'<span class="muted">none</span>'}</td><td>${esc(d.hands)}</td></tr>`).join('');
+}
+renderDays('all');
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));
+  renderDays(b.dataset.f);
+});
+
+document.getElementById('map').innerHTML = Object.keys(TASKS).map(id=>{
+  const [title,dom,old] = TASKS[id];
+  const nd = newDay[id];
+  const diff = nd-old;
+  const ch = diff===0 ? '<span class="same">Same day</span>' : `<span class="moved">${diff>0?'Later':'Earlier'} by ${Math.abs(diff)} day${Math.abs(diff)>1?'s':''}</span>`;
+  return `<tr><td><b>${id}</b></td><td>${esc(title)}</td><td>${dom}</td><td>Day ${nd}</td><td>Day ${old}</td><td>${ch}</td></tr>`;
+}).join('');
+</script>
+</body>
+</html>

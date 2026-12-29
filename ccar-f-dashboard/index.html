@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CCAR-F study dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#001E60;--indigo:#4A12F0;--magenta:#D00AFF;--slate:#4F6193;--teal:#04736C;--sky:#3778F5;--orange:#DC3508;--bg:#F6F5FB;--line:#C8C7E2;--night:#28334A}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Outfit',Arial,sans-serif;font-weight:400;background:var(--bg);color:var(--night);line-height:1.5}
+header{background:linear-gradient(90deg,var(--navy),var(--indigo) 60%,var(--magenta));color:#fff;padding:18px 28px}
+header h1{margin:0;font-weight:300;font-size:26px}
+header p{margin:2px 0 0;font-weight:300;opacity:.9;font-size:14px}
+nav{display:flex;gap:4px;flex-wrap:wrap;background:#fff;border-bottom:1px solid var(--line);padding:0 20px;position:sticky;top:0;z-index:5}
+nav button{background:none;border:0;border-bottom:3px solid transparent;padding:12px 14px;font:inherit;font-weight:500;color:var(--slate);cursor:pointer}
+nav button.on{color:var(--navy);border-color:var(--indigo)}
+main{max-width:1050px;margin:0 auto;padding:22px}
+h2{font-weight:300;color:var(--navy);margin:0 0 10px;font-size:24px}
+h3{font-weight:500;color:var(--navy);margin:18px 0 6px;font-size:17px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:14px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.grow{flex:1}
+.btn{background:#fff;color:var(--indigo);border:1.5px solid var(--indigo);border-radius:999px;padding:7px 16px;font:inherit;font-weight:600;font-size:12px;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;text-decoration:none;display:inline-block}
+.btn:hover{background:var(--indigo);color:#fff}
+.btn.solid{background:var(--indigo);color:#fff}
+.btn.small{padding:3px 10px;font-size:11px}
+a{color:var(--indigo)}
+.tag{display:inline-block;font-size:11px;border-radius:999px;padding:1px 9px;background:var(--bg);border:1px solid var(--line);color:var(--slate);margin-right:4px}
+.tag.unv{border-color:var(--orange);color:var(--orange)}
+.bar{height:10px;background:var(--bg);border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--navy),var(--indigo),var(--magenta))}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.stat b{display:block;font-size:28px;font-weight:300;color:var(--navy)}
+.blocks{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.blocks div{background:var(--bg);border-radius:8px;padding:10px 12px;font-size:14px}
+.blocks b{font-weight:600;color:var(--navy);display:block}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:7px 8px;border-bottom:1px solid var(--bg);text-align:left;vertical-align:top}
+th{font-weight:500;color:var(--slate);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+details{background:#fff;border:1px solid var(--line);border-radius:10px;margin-bottom:10px;padding:6px 16px}
+summary{cursor:pointer;padding:8px 0;font-weight:500;color:var(--navy)}
+select,input[type=text],input[type=url],input[type=date],textarea{font:inherit;border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:#fff;color:var(--night)}
+input[type=text],input[type=url]{min-width:220px}
+.opt{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:8px;padding:9px 12px;margin:6px 0;font:inherit;cursor:pointer}
+.opt:hover{border-color:var(--indigo)}
+.opt.ok{background:#e6f4f2;border-color:var(--teal)}
+.opt.bad{background:#fdece7;border-color:var(--orange)}
+.expl{background:var(--bg);border-left:3px solid var(--indigo);padding:8px 12px;margin-top:8px;font-size:14px}
+.muted{color:var(--slate);font-size:13px}
+.nitem{background:var(--bg);border-left:3px solid var(--indigo);padding:6px 10px;margin:6px 0;font-size:14px}
+details.nwrap{border:0;padding:0;margin:6px 0;background:none}
+details.nwrap>summary{font-size:13px;color:var(--indigo);padding:2px 0}
+textarea.pn{width:100%;font-size:13px}
+.hide{display:none}
+.timer{font-size:22px;font-weight:300;color:var(--navy)}
+footer{max-width:1050px;margin:0 auto;padding:0 22px 30px;color:var(--slate);font-size:12px}
+@media(max-width:700px){.blocks{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>CCAR-F study dashboard</h1>
+  <p>Claude Certified Architect, Foundations. Based on exam guide v0.2 (June 30, 2026).</p>
+</header>
+<nav id="nav"></nav>
+<main id="view"></main>
+<footer>
+  Unofficial study aid, not affiliated with Anthropic. Task titles come from the official exam guide; confirm the current version on Skilljar before you rely on it. Questions marked "official sample" are from that guide. Progress is stored in this browser only; use Export on the Progress tab to back it up or move it.
+</footer>
+
+<script>
+/* ============ DATA ============ */
+const L = {
+  sdk:{t:'Agent SDK overview',u:'https://code.claude.com/docs/en/agent-sdk/overview',v:1},
+  loop:{t:'How the agent loop works',u:'https://code.claude.com/docs/en/agent-sdk/agent-loop',v:1},
+  agents:{t:'Claude Code: run agents in parallel',u:'https://code.claude.com/docs/en/agents',v:1},
+  loops:{t:'Getting started with loops (Claude article)',u:'https://claude.com/resources/articles/getting-started-with-loops',v:1},
+  ctxwin:{t:'Context windows',u:'https://platform.claude.com/docs/en/build-with-claude/context-windows',v:1},
+  compact:{t:'Compaction overview',u:'https://platform.claude.com/docs/en/build-with-claude/compaction',v:1},
+  ctxedit:{t:'Context editing',u:'https://platform.claude.com/docs/en/build-with-claude/context-editing',v:1},
+  memtool:{t:'Memory tool',u:'https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool',v:1},
+  perms:{t:'Agent SDK: configure permissions',u:'https://code.claude.com/docs/en/agent-sdk/permissions',v:1},
+  userinp:{t:'Agent SDK: handle approvals and user input',u:'https://code.claude.com/docs/en/agent-sdk/user-input',v:1},
+  cite:{t:'Citations',u:'https://platform.claude.com/docs/en/build-with-claude/citations',v:1},
+  srch:{t:'Search results (source-attributed content blocks)',u:'https://platform.claude.com/docs/en/build-with-claude/search-results',v:1},
+  sdkhooks:{t:'Agent SDK hooks',u:'https://code.claude.com/docs/en/agent-sdk/hooks',v:1},
+  hooks:{t:'Claude Code hooks reference',u:'https://code.claude.com/docs/en/hooks',v:1},
+  tooluse:{t:'Tool use overview (tool_choice)',u:'https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview',v:1},
+  deftools:{t:'Define tools',u:'https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools',v:1},
+  struct:{t:'Structured outputs',u:'https://docs.claude.com/en/docs/build-with-claude/structured-outputs',v:1},
+  mcp:{t:'MCP schema reference (isError)',u:'https://modelcontextprotocol.io/specification/2025-06-18/schema',v:1},
+  mcperr:{t:'MCP TypeScript SDK: errors',u:'https://ts.sdk.modelcontextprotocol.io/v2/servers/errors',v:1},
+  mem:{t:'Claude Code memory (CLAUDE.md)',u:'https://code.claude.com/docs/en/memory',v:1},
+  cmds:{t:'Claude Code commands',u:'https://code.claude.com/docs/en/commands',v:1},
+  feat:{t:'Extend Claude Code (skills, MCP, hooks)',u:'https://code.claude.com/docs/en/features-overview',v:1},
+  best:{t:'Claude Code best practices',u:'https://code.claude.com/docs/en/best-practices',v:1},
+  head:{t:'Run Claude Code programmatically (-p)',u:'https://code.claude.com/docs/en/headless',v:1},
+  how:{t:'How Claude Code works',u:'https://code.claude.com/docs/en/how-claude-code-works',v:1},
+  pbp:{t:'Prompting best practices',u:'https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices',v:1},
+  fewshot:{t:'Prompting best practices: read the "Use examples effectively" section',u:'https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices',v:1},
+  redhal:{t:'Reduce hallucinations',u:'https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations',v:1},
+  defsuc:{t:'Define success criteria and build evaluations',u:'https://platform.claude.com/docs/en/test-and-evaluate/define-success',v:1},
+  batch:{t:'Batch processing (Message Batches API)',u:'https://platform.claude.com/docs/en/build-with-claude/batch-processing',v:1},
+  subag:{t:'Claude Code: create custom subagents',u:'https://code.claude.com/docs/en/sub-agents',v:1},
+  selfchk:{t:'Prompting best practices: self-check and retries (no dedicated validation-loop page exists)',u:'https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices',v:1},
+  peov:{t:'Prompt engineering overview',u:'https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview',v:1},
+  skpath:{t:'Skilljar: Claude Architect path',u:'https://anthropic-partners.skilljar.com/path/claude-architect',v:1},
+  skprep:{t:'Skilljar: Foundations prep courses',u:'https://anthropic-partners.skilljar.com/page/claude-certified-architect-foundations-prep-courses',v:1},
+  skcert:{t:'Skilljar: certification page',u:'https://anthropic-partners.skilljar.com/claude-certified-architect-foundations-certification',v:1},
+  skfaq:{t:'Skilljar: certification FAQ',u:'https://anthropic-partners.skilljar.com/page/faq-certifications',v:1}
+};
+const DOMAINS = [
+  {id:1,name:'Agentic architecture and orchestration',w:27},
+  {id:2,name:'Tool design and MCP integration',w:18},
+  {id:3,name:'Claude Code configuration and workflows',w:20},
+  {id:4,name:'Prompt engineering and structured output',w:20},
+  {id:5,name:'Context management and reliability',w:15}
+];
+const T = (id,title,pg,links,ex)=>({id,d:+id[0],title,pg,links:links.map(k=>L[k]),ex:ex||''});
+const TASKS = [
+ T('1.1','Design and implement agentic loops for autonomous task execution','5–6',['loop','sdk','loops'],'Existing exercise 05 (built-in tools) is related'),
+ T('1.2','Orchestrate multi-agent systems with coordinator-subagent patterns','6',['sdk','loop','skpath','agents'],''),
+ T('1.3','Configure subagent invocation, context passing, and spawning','7',['loop','sdk'],''),
+ T('1.4','Implement multi-step workflows with enforcement and handoff patterns','7–8',['sdkhooks','hooks'],''),
+ T('1.5','Apply Agent SDK hooks for tool call interception and data normalization','8',['sdkhooks','hooks'],''),
+ T('1.6','Design task decomposition strategies for complex workflows','8–9',['sdk','best'],'Existing exercise 02 (code review) fits'),
+ T('1.7','Manage session state, resumption, and forking','9',['loop','how'],''),
+ T('2.1','Design effective tool interfaces with clear descriptions and boundaries','9–10',['deftools','tooluse'],''),
+ T('2.2','Implement structured error responses for MCP tools','10–11',['mcp','mcperr'],''),
+ T('2.3','Distribute tools appropriately across agents and configure tool choice','11',['tooluse','deftools'],''),
+ T('2.4','Integrate MCP servers into Claude Code and agent workflows','11–12',['feat','skpath'],'Existing exercise 07 (MCP)'),
+ T('2.5','Select and apply built-in tools (Read, Write, Edit, Bash, Grep, Glob) effectively','12',['how'],'Existing exercise 05 (built-in tools)'),
+ T('3.1','Configure CLAUDE.md files with appropriate hierarchy, scoping, and modular organization','13',['mem','best'],''),
+ T('3.2','Create and configure custom slash commands and skills','13–14',['cmds','feat'],'Existing exercise 06 (skills)'),
+ T('3.3','Apply path-specific rules for conditional convention loading','14',['mem'],''),
+ T('3.4','Determine when to use plan mode vs direct execution','14–15',['best','cmds'],''),
+ T('3.5','Apply iterative refinement techniques for progressive improvement','15–16',['best'],''),
+ T('3.6','Integrate Claude Code into CI/CD pipelines','16',['head'],''),
+ T('4.1','Design prompts with explicit criteria to improve precision and reduce false positives','16–17',['pbp','redhal','defsuc','peov'],'Existing exercise 02 (code review)'),
+ T('4.2','Apply few-shot prompting to improve output consistency and quality','17',['fewshot','struct','defsuc'],''),
+ T('4.3','Enforce structured output using tool use and JSON schemas','18',['struct','tooluse','deftools'],''),
+ T('4.4','Implement validation, retry, and feedback loops for extraction quality','18–19',['struct','selfchk'],'No dedicated validation-and-retry page found; read the guide first'),
+ T('4.5','Design efficient batch processing strategies','19',['batch'],''),
+ T('4.6','Design multi-instance and multi-pass review architectures','20',['best','subag','defsuc'],''),
+ T('5.1','Manage conversation context to preserve critical information across long interactions','20–21',['mem','ctxwin','compact','ctxedit','memtool'],'Existing exercise 08 (context)'),
+ T('5.2','Design effective escalation and ambiguity resolution patterns','21',['userinp','perms','sdkhooks'],'No dedicated escalation page found; read the guide first'),
+ T('5.3','Implement error propagation strategies across multi-agent systems','22',['loop','mcp'],''),
+ T('5.4','Manage context effectively in large codebase exploration','22–23',['how','best'],''),
+ T('5.5','Design human review workflows and confidence calibration','23',['userinp','defsuc','redhal'],'No dedicated confidence-calibration page found; read the guide first'),
+ T('5.6','Preserve information provenance and handle uncertainty in multi-source synthesis','23–24',['cite','srch','redhal'],'')
+];
+const TID = Object.fromEntries(TASKS.map(t=>[t.id,t]));
+
+const EXH = {
+ 1:'Exercise 1: build a multi-tool agent with escalation logic (guide p.31–32)',
+ 2:'Exercise 2: configure Claude Code for a team workflow (guide p.32)',
+ 3:'Exercise 3: structured data extraction pipeline (guide p.32–33)',
+ 4:'Exercise 4: multi-agent research pipeline (guide p.33–34)'
+};
+const DAYS = [
+ {n:1,t:'Orientation and baseline',tasks:['1.1'],hands:'None today. Read the exam guide pp.1–4 and take the baseline quiz (all official samples).',quiz:'official'},
+ {n:2,t:'Agent loop and coordinator pattern',tasks:['1.1','1.2'],hands:EXH[1]+', steps 1–2 (tools plus stop_reason loop)'},
+ {n:3,t:'Subagents, context passing, enforcement',tasks:['1.3','1.4'],hands:EXH[4]+', steps 16–17 (Task tool, parallel calls)'},
+ {n:4,t:'Hooks, decomposition, sessions',tasks:['1.5','1.6','1.7'],hands:EXH[1]+', step 4 (hook that blocks a large refund)'},
+ {n:5,t:'Tool descriptions and structured errors',tasks:['2.1','2.2'],hands:EXH[1]+', step 3 (errorCategory, isRetryable)'},
+ {n:6,t:'Tool distribution, MCP config, built-in tools',tasks:['2.3','2.4','2.5'],hands:EXH[2]+', step 9 (.mcp.json plus ~/.claude.json)'},
+ {n:7,t:'Review of domains 1 and 2, scenarios 1 and 3',tasks:['1.1','1.2','1.4','2.1','2.3'],hands:'No new build. Walk through scenario 1 and scenario 3 on the Scenarios tab.',quiz:'d12'},
+ {n:8,t:'CLAUDE.md, skills, path rules',tasks:['3.1','3.2','3.3'],hands:EXH[2]+', steps 6–8'},
+ {n:9,t:'Plan mode, refinement, CI',tasks:['3.4','3.5','3.6'],hands:EXH[2]+', step 10 (plan mode vs direct); try claude -p'},
+ {n:10,t:'Criteria, few-shot, tool_use schemas',tasks:['4.1','4.2','4.3'],hands:EXH[3]+', steps 11 and 13'},
+ {n:11,t:'Retry loops, batches, multi-pass review',tasks:['4.4','4.5','4.6'],hands:EXH[3]+', steps 12 and 14'},
+ {n:12,t:'Context, escalation, error propagation',tasks:['5.1','5.2','5.3'],hands:EXH[4]+', step 19 (simulated timeout)'},
+ {n:13,t:'Large codebases, human review, provenance',tasks:['5.4','5.5','5.6'],hands:EXH[3]+' step 15 and '+EXH[4].split(':')[0]+' step 20'},
+ {n:14,t:'Full mock exam and gap analysis',tasks:[],hands:'Take the mock exam on the Mock tab, then list your three weakest tasks.',quiz:'mock'}
+];
+const SCEN = [
+ {n:1,t:'Customer support resolution agent',d:[1,2,5],k:['1.4','1.5','2.1','2.2','5.1','5.2'],s:'Agent SDK agent with MCP tools (get_customer, lookup_order, process_refund, escalate_to_human). Target 80%+ first-contact resolution, knowing when to escalate.'},
+ {n:2,t:'Code generation with Claude Code',d:[3,5],k:['3.1','3.2','3.3','3.4','3.5','5.4'],s:'Team workflow with slash commands, CLAUDE.md, plan mode versus direct execution.'},
+ {n:3,t:'Multi-agent research system',d:[1,2,5],k:['1.2','1.3','2.3','5.3','5.6'],s:'Coordinator with web search, document analysis, synthesis and report subagents producing cited reports.'},
+ {n:4,t:'Developer productivity with Claude',d:[2,3,1],k:['2.4','2.5','1.7','5.4'],s:'Agent exploring codebases with Read, Write, Bash, Grep, Glob plus MCP servers.'},
+ {n:5,t:'Claude Code for continuous integration',d:[3,4],k:['3.6','4.1','4.2','4.5','4.6'],s:'Automated review, test generation and PR feedback in CI; minimize false positives.'},
+ {n:6,t:'Structured data extraction',d:[4,5],k:['4.3','4.4','4.5','5.5'],s:'Extract from unstructured documents, validate with JSON schemas, handle edge cases, feed downstream systems.'}
+];
+
+/* Labs: one use case (synthetic portfolio desk) for all hands-on work. Files live in ../labs/portfolio-desk/ */
+const LABS = [
+ {id:'A',t:'Portfolio assistant agent',ex:'Guide Exercise 1',day:'Days 2, 4, 5',ready:true,time:'~4 h',
+  tasks:['1.1','1.4','1.5','2.1','2.2','2.3','5.2'],
+  files:'labs/portfolio-desk/ (data.mjs, tools.mjs, hooks.mjs, agent.mjs, test-offline.mjs)',
+  setup:['node labs/portfolio-desk/test-offline.mjs   (no key needed; all checks should pass)','node --env-file=.env labs/portfolio-desk/agent.mjs 1   (scenarios 1–6)'],
+  steps:[
+   ['Day 2','Read agent.mjs. Find where the loop continues on "tool_use" and stops otherwise. Run scenario 1 and trace each turn. (1.1)'],
+   ['Day 2','Read the tool descriptions in tools.mjs. Run scenario 1 again with --vague and compare which tools get picked. (2.1)'],
+   ['Day 4','Run scenario 2 (buy 10 GLOBX, about $1,312). The hook should block it and the agent should call escalate_to_human with a full summary. (1.4, 1.5, 5.2)'],
+   ['Day 4','Run scenario 6 (user asks for a human). It should escalate right away without investigating first. (5.2)'],
+   ['Day 5','Run scenario 3 (FLAKY). First lookup is a transient error and should be retried once. Run scenario 4: HALT is a business error and must not be retried. (2.2)'],
+   ['Day 5','Run scenario 4 fully: two concerns in one message. Check that both are answered. Run scenario 5 for the permission error. (1.4, 2.2)'],
+   ['Day 5','Check the post-hook: the model should see ISO dates and "open/halted", never Unix times or status codes. (1.5)']],
+  breaks:[
+   ['Run scenario 2 with --no-hooks','Rules now live only in the prompt. Run it 5 times. Does it ever place the large order? That non-zero failure rate is why the exam picks hooks. (1.5)'],
+   ['Run any scenario with --vague','Minimal descriptions: watch get_holdings and get_account_summary get confused. (2.1)'],
+   ['Change the loop to stop when the reply contains text','Break it on purpose, see what goes wrong, then undo. (1.1 anti-pattern)'],
+   ['Return "Operation failed" from every tool error','Does the agent still retry the right things? (2.2)']],
+  checks:['All offline checks pass','Scenario 2: order blocked and a structured handoff produced (customer, root cause, amount, recommended action)','Scenario 3: exactly one retry, then a price','Scenario 4: HALT not retried; NEBU share count still answered','Scenario 5: permission error explained, no retry','With --no-hooks you can explain why the prompt alone is not enough']},
+ {id:'B',t:'Research desk (multi-agent)',ex:'Guide Exercise 4',day:'Days 3, 12, 13',ready:false,time:'~3 h',tasks:['1.2','1.3','1.6','1.7','5.3','5.4','5.6'],
+  files:'To be built before Day 3',setup:[],steps:[],breaks:[],checks:['Coordinator with news, filings and synthesis subagents','Parallel Task calls','Structured findings with source and date','Simulated timeout gives partial report with gaps','Conflicting figures both kept with sources']},
+ {id:'C',t:'Team setup for Claude Code',ex:'Guide Exercise 2',day:'Days 6, 8, 9',ready:false,time:'~3 h',tasks:['2.4','2.5','3.1','3.2','3.3','3.4','3.5','3.6'],
+  files:'To be built before Day 6',setup:[],steps:[],breaks:[],checks:['CLAUDE.md hierarchy and @import','Path-scoped rules','Skill with context: fork and allowed-tools','.mcp.json with env expansion','claude -p review with schema-valid JSON']},
+ {id:'D',t:'Statement extractor',ex:'Guide Exercise 3',day:'Days 10, 11, 13',ready:false,time:'~3 h',tasks:['4.1','4.2','4.3','4.4','4.5','4.6','5.1','5.5'],
+  files:'To be built before Day 10',setup:[],steps:[],breaks:[],checks:['Schema with nullable fields and other+detail enum','Validation-retry loop with calculated vs stated total','Few-shot for varied formats','Batch of 100 with custom_id retry','Confidence routing to human review']},
+ {id:'T',t:'Tool definition: get_financial_metrics',ex:'Define-tools docs page',day:'Days 5, 6',ready:true,time:'~2 h',tasks:['2.1','2.2','2.3'],
+  summary:'What this lab teaches: how to define a tool a model can use well. The tool get_financial_metrics returns company metrics (growth, margins, debt) computed from SEC-style data. It follows the same pattern as the get_weather example in the docs (name, description, input_schema, a function your code runs, a result sent back) with a richer contract. Five ideas. (1) The description says what the tool returns, when to use it, and when NOT to, naming the neighbouring tools. (2) The schema constrains inputs: a pattern on ticker, an enum of valid metric ids, array limits, and no extra fields. (3) Missing data is a normal result with a reason (null plus why), not an error. (4) Errors carry a category (validation, business, transient) and isRetryable, so the model knows whether to try again. (5) A freshness policy belongs in code, not in the prompt: check the latest filing first, reuse the stored result unless a new filing exists, never store errors, and never store a result when the new filing is not in the data yet. Limits: no model is in the loop yet, the SEC world is fake (one fixture company and three made-up tickers), and the forced tool_choice request is only printed, not sent. Unverified: the optional strict and input_examples fields, and whether forced tool_choice works on the newest models.',
+  files:'labs/financial-metrics-tool/ (tool-definition.json, handler.ts, cli.ts, test.ts, freshness.ts, freshness.test.ts). It wraps computeMetrics from your macro-sector-model project. Synthetic data, no network, no key.',
+  setup:['macro-sector-model/node_modules/.bin/tsx labs/financial-metrics-tool/test.ts   (30 checks)','macro-sector-model/node_modules/.bin/tsx labs/financial-metrics-tool/freshness.test.ts   (11 checks)','macro-sector-model/node_modules/.bin/tsx labs/financial-metrics-tool/cli.ts --ticker TEST','Other cli.ts options: --metrics revenueGrowthYoY,peRatio   --ticker ZZZZ   --ticker SLOW   --ticker REORG   --ticker REORG --cik 1   --print-request'],
+  steps:[
+   ['Day 5','Open tool-definition.json. Find the description, input_schema, the enum and the required field. Compare with the get_weather example on the define-tools page. (2.1)'],
+   ['Day 5','Run cli.ts --ticker TEST, then add --metrics revenueGrowthYoY,peRatio. Check that peRatio is null with a reason, not an error. (2.2)'],
+   ['Day 5','Run the error cases: ZZZZ (business, not retryable), SLOW (transient, retryable), REORG (business, hints at cik), then REORG with --cik 1 (works). (2.2)'],
+   ['Day 5','Pass a bad metric id and a ticker with spaces through --input. The validation messages should say how to fix the call. (2.1, 2.2)'],
+   ['Day 6','Run cli.ts --print-request and find tool_choice. Decide what would change with auto, any, or a named tool. (2.3)'],
+   ['Day 6','Read freshness.ts and trace its four-line rule using the cases in freshness.test.ts. (design)']],
+  breaks:[
+   ['Add an extra field such as profile to a call','additionalProperties is false, so it is rejected. Remove that line in tool-definition.json and see it accepted. Why is the boundary useful? (2.1)'],
+   ['Make peRatio return an error instead of null','Would a model retry something that can never work? Compare with isRetryable. (2.2)'],
+   ['Rewrite the description as "Gets data"','Which neighbouring tool could the model confuse it with? (2.1)'],
+   ['In freshness.ts, store the result even when facts lag','Which test fails? That is the poisoned cache problem.']],
+  checks:['test.ts: 30 of 30 pass','freshness.test.ts: 11 of 11 pass','I can explain why null with a reason is not an error','I can name the error categories and which are retryable','I can explain the freshness rule and why a lagging filing is not stored','I can say what this lab does NOT cover: a real model choosing the tool']}
+];
+/* Pending labwork: planned, not started. Facts about file locations come from the official page "Explore the .claude directory" (read 2026-12-24). The build ideas are suggestions, not from the page. */
+const PENDING = [
+ {id:'P1',t:'Portfolio manager: skills, subagents, MCP and memory in a Claude Code project',status:'Not started',
+  link:{t:'Explore the .claude directory (official page)',u:'https://code.claude.com/docs/en/claude-directory',v:1},
+  goal:'Apply the Claude Code building blocks to your portfolio manager project and see how each one behaves. Decide first which folder to use: macro-sector-model (the real project) or labs/portfolio-desk (the synthetic lab). Synthetic or non-sensitive data only in any shared files.',
+  items:[
+   {k:'Memory and context',tasks:['3.1','3.3','5.1'],
+    where:'Project CLAUDE.md in the project root (loaded at session start); ~/.claude/CLAUDE.md for all projects; CLAUDE.local.md for private notes (create it yourself and add it to .gitignore); .claude/rules/ for rules, where a paths: field in the frontmatter makes a rule load only for matching files; auto memory under ~/.claude/projects/<project>/memory/MEMORY.md (the first 200 lines, up to 25 KB, load at session start).',
+    build:'Keep the project CLAUDE.md short. Move one detailed rule into .claude/rules/ with a paths: field (for example the golden-test rule for the scoring package). Put a personal preference into CLAUDE.local.md. Then start a new session and check what Claude knew without being told.',
+    done:'You can say which file loaded at session start, which loaded only for matching files, and which is private.'},
+   {k:'Skills',tasks:['3.2'],
+    where:'.claude/skills/<name>/SKILL.md in the project, or ~/.claude/skills/ for all projects. One folder per skill, with supporting files beside SKILL.md. Frontmatter fields include name, description, allowed-tools, context, disable-model-invocation and user-invocable.',
+    build:'Write one skill such as weekly-portfolio-review or explain-scorecard. Give it a clear description so Claude can choose it, restrict it with allowed-tools, and set disable-model-invocation: true on any skill that has side effects. You already have a skill folder from exercise 06 (status-report-skill/).',
+    done:'You can invoke it with /skill-name, and you can show Claude choosing it on its own from the description.'},
+   {k:'Subagents',tasks:['1.2','1.3'],
+    where:'.claude/agents/<name>.md in the project, or ~/.claude/agents/ for all projects. Markdown with YAML frontmatter; name and description are required. Other fields include tools, model, permissionMode, maxTurns, skills, mcpServers and memory. Each subagent runs in its own context window.',
+    build:'Create a read-only reviewer subagent (tools limited to Read, Grep and Glob) for filings or red-flag text, and give it a cheaper model. Ask the main session to delegate to it and check that it did not see your earlier conversation.',
+    done:'You can explain what the subagent knew and did not know, and why its tool list matters.'},
+   {k:'MCP',tasks:['2.4','2.1','2.2'],
+    where:'.mcp.json in the project root for shared servers (commit it, with no secrets); ~/.claude.json for your personal servers.',
+    build:'Wrap the get_financial_metrics lab tool as a small local MCP server and register it in .mcp.json. Keep keys in environment variables, never in the file. Check that structured errors still come through.',
+    done:'Claude Code lists the server, calls the tool, and a bad input returns a validation error that tells it how to fix the call.'}],
+  notes:['Optional extra: hooks are configured in settings.json under hooks (no separate hooks folder appears in the directory tree). A PreToolUse hook that blocks edits to the golden or model weights would enforce your rule never to edit weights to make a test pass.',
+   'Settings precedence on the page, highest first: managed settings, the --settings flag, .claude/settings.local.json, .claude/settings.json, ~/.claude/settings.json. Your organization has managed settings, so some of these may be overridden.',
+   'The page recommends skills over .claude/commands/ for new slash commands.',
+   'Creating files under .claude/ (skills, agents, settings) may be blocked for Claude inside some sessions. If so, create them yourself and ask Claude to review them.',
+   'Not covered by the page: a single combined loading order across CLAUDE.md, rules and memory. Check the memory and skills docs pages for that.']}
+];
+function pendingHtml(box){
+  return `<h2 style="margin-top:34px">Pending labwork</h2>
+  <p class="muted">Planned labs that are not started yet. The file locations come from the official page; the build ideas are suggestions.</p>`+
+  PENDING.map(p=>`<details open><summary>${esc(p.id)}: ${esc(p.t)} <span class="tag unv">${esc(p.status)}</span></summary>
+    <p>${esc(p.goal)}</p>
+    <p>Reference: <a href="${esc(p.link.u)}" target="_blank" rel="noopener noreferrer">${esc(p.link.t)}</a></p>
+    ${p.items.map((it,i)=>`<h3>${i+1}. ${esc(it.k)} ${it.tasks.map(id=>`<span class="tag" title="${esc(TID[id].title)}">${id}</span>`).join('')}</h3>
+      <p class="muted"><b>Where it lives:</b> ${esc(it.where)}</p>
+      <p><b>Build:</b> ${esc(it.build)}</p>
+      <table>${box(p.id+'-'+i,'<b>Done when:</b> '+esc(it.done))}</table>`).join('')}
+    <h3>Notes</h3><ul>${p.notes.map(n=>`<li class="muted">${esc(n)}</li>`).join('')}</ul></details>`).join('');
+}
+const LABOF={};LABS.forEach(l=>l.tasks.forEach(t=>(LABOF[t]=LABOF[t]||[]).push(l.id)));
+
+/* Notes: [question, short answer]. Keys: 'general', 'd1'..'d5' (domain), or a task id like '1.1'. */
+const NOTES = {
+ general:[
+  [`What is on the exam, and in what format?`,`60 multiple-choice questions (one correct answer out of four), 120 minutes, 4 scenarios drawn from a bank of 6, scaled score 100–1,000, pass mark 720, fee $125, valid 12 months. Domain weights: 27, 18, 20, 20 and 15 percent. This dashboard follows exam guide v0.2 (June 30, 2026); some third-party sites quote other versions, so check Skilljar for the current one.`],
+  [`What is out of scope?`,`Fine-tuning, API authentication and billing, hosting MCP servers, computer use, vision, streaming, rate limits and pricing, token counting, and prompt caching beyond knowing it exists. So your caching exercise (09) will not earn much on the exam.`],
+  [`Why one portfolio use case for every lab?`,`Learn one codebase once and spend the time on exam concepts. Labs A–D follow the four exercises in the official guide. Data is synthetic (fictional tickers, fake account, simulated orders), and it is not investment advice. Labs are built just in time: B before Day 3, C before Day 6, D before Day 10.`],
+  [`Where do I run the lab commands?`,`In a terminal inside the ClaudeCertifications folder. In VS Code: Terminal, New Terminal, then check with pwd. Not in the Claude chat box. Example: node --env-file=.env labs/portfolio-desk/agent.mjs 2`],
+  [`How do I open the dashboard? VS Code shows code.`,`VS Code opens .html as source text. Open it in a browser instead: run open /Users/rajamohan/ClaudeCertifications/ccar-f-dashboard/index.html, or right-click the file and choose Reveal in Finder, or paste the file:// path into the address bar. Always use the same browser, because progress is saved per browser. Use Export on the Progress tab as a backup.`],
+  [`Can I share the dashboard?`,`Yes, it is one self-contained file you can email or zip. Each person's progress stays in their own browser. It includes the task titles and 12 sample questions from Anthropic's guide, so check the guide's terms before wide circulation.`],
+  [`I got 401 "invalid x-api-key". What now?`,`The request reached the API and the key was rejected. First check for an override: node --env-file does not overwrite a key already exported in your shell, so run env | grep -c '^ANTHROPIC_API_KEY=' (should print 0; if 1, unset it and look in ~/.zshrc or ~/.zprofile). If it is still 401, the key was revoked, rotated or is from another organization: create a new one and replace the value on the ANTHROPIC_API_KEY= line of .env. Never paste a key into chat.`],
+  [`My account is corporate. How do I get a key?`,`Ask the team that manages your Anthropic organization for a development-workspace key (ideally with a spend limit), or create one in the Console under API keys if your role allows it. Some companies use a gateway, Bedrock or Vertex instead, which needs a different base URL and token. Keys may also be rotated by policy.`],
+  [`I log in with SSO. Can I use a personal API key?`,`Yes. SSO signs you in to Claude Code and the apps; it does not give scripts a key. The key in .env is used only by your scripts and can come from a personal Console account. Set a small spend limit, send no company data through it (the labs use only synthetic data), check your company policy, and use Haiku or Sonnet only.`],
+  [`There is a file called "Claude Platform Key" in the project folder.`,`It was not opened. Only .env is in .gitignore, so move or ignore that file before any git init, and rotate the key if it was ever shared.`]
+ ],
+ d1:[
+  [`What is the Agent SDK in simple words?`,`A library (Python or TypeScript) that lets your own program run the same agent that powers Claude Code: built-in tools, permissions, sessions and hooks. It runs in a process you operate. You do not build the loop yourself.`],
+  [`Claude API vs Claude Code CLI vs Agent SDK?`,`Claude API / Client SDK (@anthropic-ai/sdk, used in Lab A): you write the loop and the tools. CLI: you type or script the claude command (for example claude -p). Agent SDK: the SDK runs the loop; you add tools, hooks and rules.`],
+  [`Is an SDK made by Anthropic or by me?`,`Anthropic provides SDKs (software development kits): the Client SDK is already in your package.json; the Agent SDK is separate and not installed yet. You build reusable pieces on top of them: hooks, subagent definitions, custom tools, wrapper functions.`],
+  [`What is the Claude API, and what is the Client SDK?`,`The Claude API is Anthropic's web service (api.anthropic.com): your code sends a request with your API key and gets Claude's reply. The Client SDK is Anthropic's ready-made library that makes those requests for you (TypeScript package @anthropic-ai/sdk, plus other languages). You write the tool loop yourself, or let the SDK's beta tool runner drive it.`],
+  [`Is the Client SDK made by the company/developer or by Anthropic?`,`By Anthropic. You install it and import it. The reusable pieces that you or your company write (a wrapper function, shared tool definitions, hooks) sit on top of it.`],
+  [`How do I call the Claude API from my code?`,`Install the SDK, import it, create a client (it reads ANTHROPIC_API_KEY), then call client.messages.create({ model, max_tokens, messages }). Lab A's agent.mjs does exactly this. Without the SDK you would send the same request as plain HTTP.`],
+  [`For my portfolio project, which of the four options do I use, and how?`,`Client SDK for the assistant you write the loop for (Lab A). Agent SDK for the research desk with subagents (Lab B). Claude Code CLI for reviewing the code and for a CI-style step (Lab C). Managed Agents is optional and not in the exam guide. Code for each is on the Snippets tab. Note: the Agent SDK reads ANTHROPIC_API_KEY from the process environment and does not load .env, so start scripts with node --env-file=.env.`],
+  [`Give me a use case for the Agent SDK.`,`A nightly portfolio research assistant (Lab B): a coordinator hands work to news, filings and summary subagents, a hook keeps it read-only, and it saves a report with sources and dates.`]
+ ],
+ d3:[
+  [`What does "Claude Code CLI" mean?`,`CLI is command-line interface. Claude Code CLI is the claude command in a terminal. You are likely using the VS Code extension, which is the same engine. The exam treats the CLI separately because pipelines script it.`]
+ ],
+ '3.2':[
+  [`Plugins: summary of what I learned`,`What: a Claude Code plugin is an installable bundle (skills, slash commands, subagents, hooks, MCP server settings) packaged for one well-defined purpose, so a team installs it once and gets the same setup. Plugin vs library: you call a library from your code; Claude Code (the host) loads a plugin, like a VS Code extension. Scope: Claude Code only. Apps built on the Client SDK reuse code through modules, libraries and MCP servers; whether the Agent SDK can load plugins is unverified, so check its docs. Portfolio plugin: weekly-review skill, /portfolio-check command, filings and news subagents, order-limit and read-only hooks, MCP settings for holdings and quotes (credentials from environment variables), short rules (synthetic data, no investment advice). Stays outside: your app code, the data, secrets. Exam: plugins are not named in the guide; it tests the pieces (3.2 skills and commands, 1.5 hooks, 2.4 MCP, 1.3 subagents). Plugin file layout and distribution were not verified.`],
+  [`Sharing reusable code: function, library, executable or service?`,`Reuse grows in steps: function, module (file), library (a named, versioned package others install, for example npm or pip), executable (a package that also provides a command), service (a running program others call). An MCP server is the service form and lets any client use your tools without copying code (task 2.4). Packaging is not tested on the exam; design and configuration are.`]
+ ],
+ '1.1':[[`Who writes the loop?`,`In Lab A (Client SDK) you do; with the Agent SDK it does. Either way the loop continues while stop_reason is "tool_use" and ends on "end_turn". Do not stop by parsing text, checking for text content, or using an iteration cap as the main stop (a cap is only a cost safety net).`],
+  [`Loops: summary of what I learned`,`What a loop is: an agent repeating cycles of work until a stop condition is met. The four types differ in what you hand off: the check, the stop condition, the trigger, or the prompt. (Source: Claude article "Getting started with loops", 2026-06-30. Start with the simplest one that works.) 1. Turn-based: you send a prompt, Claude works, then stops (stop_reason is end_turn) and waits for you. You direct every turn and you do the checking. Portfolio: you ask for your allocation, then ask to sell 4 GLOBX, the policy hook blocks the $524.80 order, then you ask Claude to sell 3 instead. Nothing verified the result except you reading the replies. Use it for exploring or deciding. 2. Goal-based: you hand off the stop condition. Claude keeps working until a check says the goal is met or a turn cap is hit. The check should be code, not Claude's opinion. Portfolio: reduce GLOBX to 20% or less of ACC-1001. Claude said Done at 22.4%, the evaluator rejected it, Claude sold 2 more shares and reached 18.9%. The $500 order limit meant one big sell was impossible, so it had to split the order. The turn cap is only a cost safety net, not success. Use it when you know what done looks like. In Claude Code this is /goal. 3. Time-based: you hand off the trigger. It runs on an interval until the work finishes or you cancel. Poll with cheap code and call the model only when something changes. Portfolio: check every tick whether HALT is trading again, with 0 model calls. At tick 3 it reopens, one model call writes the desk note, and the loop stops. Use it for recurring work or waiting on something outside your project. In Claude Code: /loop runs on your machine only; /schedule runs in the cloud (research preview per the article). 4. Proactive: you hand off the prompt. Events or a schedule start the work with no human present, and each task has its own goal. Route simple work to a small model and judgment calls to a larger one. Portfolio: a price alert and a share-count question go to Haiku. An upset customer wanting an over-limit buy goes to Sonnet, which escalates to a human instead of placing the order. Use it for recurring, well-defined work. Lab vs Claude Code: the lab uses the Client SDK, where I write the loop and check stop_reason. In the Agent SDK the engine runs the loop and I supply tools, hooks and options. The mock lab proves loop mechanics only, not real model behavior. Exam rules: a loop ends on stop_reason, not on text. A turn or iteration cap is a safety net, not the main stop. A goal needs a deterministic check. Failure paths tested: turn cap, tick cap, and an early Done that the evaluator overruled. Unverified: the /goal, /loop and /schedule details come from a summary of the article, not a direct reading.`]],
+ '1.3':[[`Key point`,`The coordinator spawns subagents with the Task tool, so allowedTools must include "Task". Subagents get no parent history; pass findings in the prompt. Parallel subagents come from several Task calls in one response.`]],
+ '1.5':[[`Are the hooks in Lab A real Agent SDK hooks?`,`No. hooks.mjs uses plain functions that mimic the PreToolUse and PostToolUse pattern so you can see where they sit in the loop. The Agent SDK is not installed; Lab B is where we would use the real ones (after asking you).`]],
+ '2.3':[[`tool_choice on newer models`,`The exam teaches "auto", "any" and forced tool selection. A docs search suggested forced choice may return an error on some of the newest models (verify in the docs). Answer exam questions with the guide's behavior.`]],
+ '3.6':[[`Which CLI flags matter for CI?`,`-p (or --print) runs non-interactively and exits (without it the job hangs waiting for input); --output-format json gives machine-readable output; --json-schema forces a fixed shape so findings can be posted as pull request comments. Official sample question 10 tests this. Lab C, Day 9. Docs: Run Claude Code programmatically.`]]
+};
+const noteItems=k=>(NOTES[k]||[]).map(n=>`<div class="nitem"><b>${esc(n[0])}</b><div>${esc(n[1])}</div></div>`).join('');
+const noteBlock=(k,title,open)=>NOTES[k]?`<details class="nwrap" ${open?'open':''}><summary>${title} (${NOTES[k].length})</summary>${noteItems(k)}</details>`:'';
+
+/* Snippets: the four ways to use Claude, applied to the portfolio desk. Code is reference only. */
+const SNIPS = [
+ {t:'Client SDK',sub:'You write the loop (Lab A)',status:'Built and tested offline in Lab A',
+  use:'Portfolio assistant that answers questions, checks quotes and escalates large orders. You control every step: the loop, the tools, the hooks.',
+  where:'labs/portfolio-desk/agent.mjs',
+  run:'node --env-file=.env labs/portfolio-desk/agent.mjs 2',
+  code:`import Anthropic from "@anthropic-ai/sdk";
+const client = new Anthropic();            // reads ANTHROPIC_API_KEY
+
+const messages = [{ role: "user", content: "What is my allocation?" }];
+while (true) {
+  const res = await client.messages.create({ model, max_tokens: 1500, system, tools, messages });
+  if (res.stop_reason !== "tool_use") break;        // "end_turn" means done
+  messages.push({ role: "assistant", content: res.content });
+  const results = [];
+  for (const b of res.content) {
+    if (b.type === "tool_use") {
+      const out = runTool(b.name, b.input, state);   // your own code
+      results.push({ type: "tool_result", tool_use_id: b.id, content: JSON.stringify(out.payload) });
+    }
+  }
+  messages.push({ role: "user", content: results });
+}`,
+  docs:[L.tooluse,L.deftools],exam:'Tasks 1.1, 2.1–2.3 (Lab A)'},
+ {t:'Agent SDK',sub:'The SDK runs the loop (Lab B)',status:'Basic call copied from the official quickstart; subagents and hooks are in the linked pages and will be built in Lab B',
+  use:'Nightly research desk: a coordinator reads local news and filing files and writes a summary with sources. Read-only. Subagents and a read-only hook come in Lab B.',
+  where:'Lab B (to be built before Day 3)',
+  run:'npm install @anthropic-ai/claude-agent-sdk   then   node --env-file=.env research.mjs',
+  note:'The Agent SDK reads ANTHROPIC_API_KEY from the environment of the process and does not load .env files itself, so start it with node --env-file=.env (or export the key in your shell).',
+  code:`import { query } from "@anthropic-ai/claude-agent-sdk";
+
+for await (const message of query({
+  prompt: "Read the files in ./data/news and summarize the risks for ACME, GLOBX and NEBU. Cite the file for each claim. Do not change any files.",
+  options: {
+    allowedTools: ["Read", "Glob"]   // pre-approved tools; no file edits
+  }
+})) {
+  if (message.type === "assistant" && message.message?.content) {
+    for (const block of message.message.content) {
+      if ("text" in block) console.log(block.text);
+      else if ("name" in block) console.log("Tool: " + block.name);
+    }
+  } else if (message.type === "result") {
+    console.log("Done: " + message.subtype);
+  }
+}`,
+  docs:[L.sdk,L.loop,L.sdkhooks,{t:'Subagents',u:'https://code.claude.com/docs/en/agent-sdk/subagents',v:1},{t:'Agent SDK quickstart',u:'https://code.claude.com/docs/en/agent-sdk/quickstart',v:1}],exam:'Tasks 1.2, 1.3, 1.5, 1.7, 5.3 (Lab B)'},
+ {t:'Claude Code CLI',sub:'Terminal and scripts (Lab C)',status:'Flags come from the exam guide; run them yourself to confirm',
+  use:'Review changes to the portfolio desk code from a terminal or a CI step: one-off questions, or an automated review that outputs JSON.',
+  where:'Lab C (to be built before Day 6); try it on Day 9',
+  run:'claude -p "Review labs/portfolio-desk/hooks.mjs for bugs" --output-format json',
+  code:`# One-off, non-interactive: prints the result and exits (needed in CI, or the job hangs)
+claude -p "Review labs/portfolio-desk/hooks.mjs for bugs"
+
+# Machine-readable output, for scripts and pipelines
+claude -p "Review labs/portfolio-desk/hooks.mjs for bugs" --output-format json
+
+# Force a fixed shape with --json-schema (see the docs page for the exact argument format)
+
+# Interactive daily use: just type
+claude`,
+  docs:[L.head,L.best],exam:'Task 3.6 (and 3.1–3.5 for the interactive side)'},
+ {t:'Managed Agents',sub:'Anthropic hosts the agent',status:'Flow verified from the docs; no code written. Not named in the exam guide',
+  use:'You could host the nightly research agent in Anthropic\'s cloud sandbox. For the exam and for this project it is optional: your data is local and synthetic, and the guide lists hosting as out of scope.',
+  where:'Skip for now; read the overview if curious',
+  run:'(none)',
+  code:`# Flow from the docs quickstart (no code shown here, see the docs for exact calls):
+# 1. Create an agent (instructions, tools, model)
+# 2. Create an environment (the sandbox the agent runs in)
+# 3. Start a session with the agent id and environment id
+# 4. Send a user message and stream the agent's events
+# Use it from an SDK, the ant CLI, or the REST API.`,
+  docs:[{t:'Managed Agents overview',u:'https://platform.claude.com/docs/en/managed-agents/overview',v:1},{t:'Managed Agents quickstart',u:'https://platform.claude.com/docs/en/managed-agents/quickstart',v:1}],exam:'Not in the exam guide'}
+];
+
+/* Questions: o = options, a = index of correct, e = explanation. src 'official' = exam guide sample. */
+const Q = [
+ /* original questions, domains 1 and 2 */
+ {t:'1.1',q:'Your agentic loop currently stops when the assistant message contains the phrase "task complete". It sometimes stops early or never stops. What is the most reliable termination condition?',o:['Stop after a fixed maximum of 10 iterations','Stop when stop_reason is "end_turn"; continue while it is "tool_use"','Stop when the response contains no text blocks','Ask Claude to output a special DONE token and parse for it'],a:1,e:'The loop lifecycle is driven by stop_reason. Parsing text, counting iterations or checking for text content are listed anti-patterns.'},
+ {t:'1.1',q:'After your code runs a tool Claude requested, what must happen before the next request so Claude can reason about the result?',o:['Start a new conversation and summarize the result','Append the assistant tool_use message and the tool result to the conversation history, then call the model again','Store the result in a database and let Claude query it later','Put the result only in the system prompt'],a:1,e:'Tool results are appended to the conversation history so the model can decide the next action.'},
+ {t:'1.2',q:'A coordinator delegates to a synthesis subagent but the subagent knows nothing about earlier search results. Why?',o:['Subagents share memory with the coordinator by default','Subagents run with isolated context and do not inherit the coordinator history; findings must be passed in the prompt','The synthesis subagent needs a larger context window','Subagents can only read files, not prompts'],a:1,e:'Subagents operate with isolated context. Pass complete findings explicitly.'},
+ {t:'1.2',q:'Your coordinator always runs search, analysis, synthesis and report agents, even for trivial questions, which wastes cost and time. What is the best fix?',o:['Remove the report agent','Have the coordinator analyze query complexity and invoke only the subagents needed','Run all subagents in parallel for every query','Let subagents call each other directly to skip the coordinator'],a:1,e:'The coordinator should dynamically select subagents. Routing everything through it keeps observability and error handling consistent.'},
+ {t:'1.3',q:'Your coordinator is configured but never spawns subagents. Which configuration is the likely cause?',o:['allowedTools does not include "Task"','The subagents lack a description','The coordinator has too many MCP servers','The session was not forked'],a:0,e:'The Task tool spawns subagents, and allowedTools must include "Task" for the coordinator.'},
+ {t:'1.3',q:'You want web search, document analysis and a regulatory check to run simultaneously. How?',o:['Emit multiple Task tool calls in a single coordinator response','Call each subagent in a separate turn and wait for each result','Use fork_session for each subagent','Set tool_choice to "any"'],a:0,e:'Parallel subagents come from several Task calls in one response, not across turns.'},
+ {t:'1.4',q:'Identity verification must always precede an account-closure tool, but the agent skips it in a small share of cases. What provides a guarantee?',o:['A stronger system prompt reminder','More few-shot examples of verification','A programmatic prerequisite that blocks the closure tool until verification has succeeded','A lower temperature'],a:2,e:'Prompt-based guidance has a non-zero failure rate; hooks and prerequisite gates are deterministic.'},
+ {t:'1.4',q:'The agent escalates to a human who cannot see the conversation transcript. What should the handoff contain?',o:['The full raw transcript only','A structured summary: customer ID, root cause, amounts, and recommended action','Only the customer\'s last message','Nothing; the human will ask again'],a:1,e:'Humans without transcript access need a compact structured handoff.'},
+ {t:'1.5',q:'Three MCP tools return dates as Unix timestamps, ISO 8601 strings and numeric status codes, and the agent misreads them. Best approach?',o:['Tell the agent in the prompt how to interpret each format','A PostToolUse hook that normalizes results before the model sees them','Ask each tool vendor to change formats','Fine-tune the model'],a:1,e:'PostToolUse hooks transform tool results before the model processes them.'},
+ {t:'1.5',q:'Refunds above $500 must never be processed automatically. Which design is right?',o:['Put the limit in the system prompt','A tool-call interception hook that blocks the call and redirects to human escalation','Ask the model to rate its own confidence first','Add a few-shot example refusing a large refund'],a:1,e:'Use hooks for rules that need guaranteed compliance.'},
+ {t:'1.6',q:'You must "add comprehensive tests to a legacy codebase" with unknown structure. Which decomposition suits it?',o:['A fixed prompt chain written up front','Map the structure first, find high-impact areas, then build a prioritized plan that adapts as dependencies appear','Generate tests file by file alphabetically','One giant prompt with the whole repository'],a:1,e:'Open-ended work calls for adaptive decomposition; prompt chaining fits predictable multi-aspect reviews.'},
+ {t:'1.6',q:'Every pull request gets the same checks: style, security, test coverage, docs. Which pattern fits best?',o:['Dynamic decomposition discovered at runtime','Prompt chaining: a fixed sequence of focused steps','One coordinator with five subagents','A single prompt asking for everything'],a:1,e:'Predictable, repeatable multi-aspect reviews suit fixed prompt chains.'},
+ {t:'1.7',q:'You resume a named session after teammates edited several files you had analyzed. What is best?',o:['Resume and say nothing; the agent will notice','Resume and tell the agent which files changed so it re-analyzes only those','Never resume sessions','Delete the session and re-explore everything'],a:1,e:'Inform the resumed session of specific changes for targeted re-analysis. If tool results are badly stale, start fresh with a structured summary.'},
+ {t:'1.7',q:'You want to compare two refactoring strategies starting from the same codebase analysis. Which feature?',o:['--resume with the same name twice','fork_session to create independent branches from the shared baseline','/compact','A second CLAUDE.md'],a:1,e:'fork_session creates divergent branches from a shared analysis baseline.'},
+ {t:'2.1',q:'analyze_content and analyze_document have near-identical descriptions and are often confused. Best fix?',o:['Delete one tool at random','Rename and rewrite descriptions so each has a distinct purpose, inputs and boundaries (for example extract_web_results)','Add more tools','Raise max_tokens'],a:1,e:'Overlapping descriptions cause misrouting. Differentiate names and descriptions, or split generic tools.'},
+ {t:'2.1',q:'A well-written tool description is ignored because the system prompt says "always check order status first". What is this?',o:['A keyword-sensitive instruction creating an unintended tool association; review the system prompt','A model bug to report','A sign you need more tools','A caching problem'],a:0,e:'System prompt wording can override tool descriptions. Review it for keyword-sensitive instructions.'},
+ {t:'2.2',q:'A tool returns only "Operation failed" for every error. What is the main problem?',o:['It is too short','The agent cannot choose a recovery action; return errorCategory, isRetryable and a readable description','It uses isError','It should throw an exception instead'],a:1,e:'Uniform errors hide the difference between transient, validation, business and permission failures.'},
+ {t:'2.2',q:'A search tool runs successfully and finds no matches. How should it respond?',o:['isError true with "not found"','A successful result that is empty, distinguishing it from access failures','Retry three times','Return a timeout error'],a:1,e:'A valid empty result is a success. Access failures need retry decisions.'},
+ {t:'2.3',q:'One agent has 18 tools and picks the wrong ones. What do you do?',o:['Add longer prompts','Scope each agent to the 4–5 tools its role needs, plus limited cross-role tools for frequent needs','Switch all tools to forced tool_choice','Merge all tools into one'],a:1,e:'Too many tools degrade selection reliability. Scope by role.'},
+ {t:'2.3',q:'The document type is unknown and you have several extraction tools. You need guaranteed structured output. Which tool_choice?',o:['"auto"','"any"','"none"','A forced named tool'],a:1,e:'"any" guarantees a tool call while letting the model choose which. A forced tool suits a fixed first step.'},
+ {t:'2.4',q:'A shared MCP server needs a token that must not be committed. Where and how?',o:['~/.claude.json with the token inline','Project .mcp.json using environment variable expansion such as ${GITHUB_TOKEN}','CLAUDE.md','A skill file'],a:1,e:'Project-scoped .mcp.json for shared tooling, with env expansion for secrets. Personal servers go in ~/.claude.json.'},
+ {t:'2.4',q:'The agent keeps using Grep instead of a more capable MCP tool. First fix?',o:['Remove Grep','Add a hook that blocks Grep','Enhance the MCP tool description to explain its capabilities and outputs','Restart the server'],a:2,e:'Detailed MCP tool descriptions prevent the agent from preferring built-in tools like Grep.'},
+ {t:'2.5',q:'Edit fails because the target text appears several times. What is the reliable fallback?',o:['Retry Edit with the same text','Read the full file, then Write the modified content','Use Bash with sed on every file','Glob the file'],a:1,e:'When Edit cannot find a unique anchor, use Read plus Write.'},
+ {t:'2.5',q:'You need every caller of a function across the repo. Which built-in tool?',o:['Glob','Grep','Read','Write'],a:1,e:'Grep searches file contents; Glob matches file names and paths.'},
+ /* official samples (exam guide v0.2) */
+ {t:'1.4',src:'official',q:'(Official sample 1) In 12% of cases your agent skips get_customer and calls lookup_order using only the stated name, causing wrong refunds. Most effective change?',o:['A programmatic prerequisite blocking lookup_order and process_refund until get_customer returns a verified ID','State in the system prompt that verification is mandatory','Few-shot examples always calling get_customer first','A routing classifier enabling only a subset of tools per request'],a:0,e:'Deterministic enforcement beats probabilistic prompt compliance when errors are financial.'},
+ {t:'2.1',src:'official',q:'(Official sample 2) The agent often calls get_customer for "check my order #12345". Both tools have minimal descriptions. Best first step?',o:['5–8 few-shot examples','Expand each description with input formats, example queries, edge cases and boundaries','A keyword routing layer','Consolidate into lookup_entity'],a:1,e:'Descriptions are the primary selection mechanism; this is the low-effort root-cause fix.'},
+ {t:'5.2',src:'official',q:'(Official sample 3) 55% first-contact resolution: the agent escalates easy cases and attempts policy-exception cases itself. Best fix?',o:['Explicit escalation criteria with few-shot examples in the system prompt','Self-reported confidence score threshold','A separate trained classifier','Sentiment-based escalation'],a:0,e:'Unclear decision boundaries are the root cause. Self-reported confidence and sentiment are poor proxies.'},
+ {t:'3.2',src:'official',q:'(Official sample 4) Where should a /review slash command live so every developer gets it on clone or pull?',o:['.claude/commands/ in the repository','~/.claude/commands/','CLAUDE.md','.claude/config.json commands array'],a:0,e:'Project-scoped commands live in .claude/commands/ and travel with version control.'},
+ {t:'3.4',src:'official',q:'(Official sample 5) Restructuring a monolith into microservices across dozens of files. Which approach?',o:['Plan mode to explore and design first','Direct execution, incrementally','Direct execution with exhaustive upfront instructions','Start direct and switch to plan mode only if complexity appears'],a:0,e:'Large-scale, multi-approach, architectural work is the plan mode use case.'},
+ {t:'3.3',src:'official',q:'(Official sample 6) Test files live next to the code across the repo and must all follow the same conventions. Most maintainable approach?',o:['.claude/rules/ files with YAML frontmatter glob patterns','One root CLAUDE.md with headers','Skills per code type','CLAUDE.md in every subdirectory'],a:0,e:'Glob-scoped rules apply by file pattern regardless of directory (for example **/*.test.tsx).'},
+ {t:'1.6',src:'official',q:'(Official sample 7) Reports on "AI in creative industries" cover only visual arts. Coordinator logs show three visual-art subtasks. Root cause?',o:['Synthesis lacks gap-finding instructions','The coordinator decomposed the topic too narrowly','Web search queries are too narrow','Document analysis filters out non-visual sources'],a:1,e:'The subagents did what they were assigned; the assignment was too narrow.'},
+ {t:'5.3',src:'official',q:'(Official sample 8) The web search subagent times out. Which propagation approach best enables recovery?',o:['Return failure type, attempted query, partial results and alternatives to the coordinator','Retry with backoff, then return a generic "search unavailable"','Return an empty result marked successful','Propagate the exception and stop the workflow'],a:0,e:'Structured error context supports intelligent coordinator recovery; the others hide or discard it.'},
+ {t:'2.3',src:'official',q:'(Official sample 9) Synthesis needs frequent fact checks (85% simple, 15% deep) causing 2–3 round trips. Best approach?',o:['A scoped verify_fact tool for simple lookups; complex ones still go through the coordinator','Batch all verifications at the end','Give synthesis all web search tools','Pre-cache extra context around each source'],a:0,e:'Least privilege: give it only what the common case needs.'},
+ {t:'3.6',src:'official',q:'(Official sample 10) A CI job running claude "Analyze this pull request" hangs waiting for input. Correct approach?',o:['claude -p "..."','Set CLAUDE_HEADLESS=true','Redirect stdin from /dev/null','claude --batch'],a:0,e:'-p (--print) is the documented non-interactive mode.'},
+ {t:'4.5',src:'official',q:'(Official sample 11) A manager wants both a blocking pre-merge check and an overnight tech-debt report moved to the Message Batches API for 50% savings. Evaluate.',o:['Batch the overnight report only; keep the pre-merge check real time','Batch both with polling','Keep both real time','Batch both with a real-time fallback'],a:0,e:'Batches have up to 24 hours and no latency SLA, so they suit non-blocking work only.'},
+ {t:'4.6',src:'official',q:'(Official sample 12) A 14-file PR reviewed in one pass gives inconsistent depth and contradictory feedback. Restructure how?',o:['Per-file local passes plus a separate cross-file integration pass','Require PRs of 3–4 files','A bigger model with a larger context window','Three runs and keep issues found in at least two'],a:0,e:'Attention dilution is the cause; focused passes fix it.'}
+];
+Q.forEach((q,i)=>q.id='q'+(i+1));
+
+/* ============ STATE ============ */
+const KEY='ccarf-dashboard-v1';
+let S;
+function load(){try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}
+  S.start=S.start||'2026-12-17';S.un=S.un||[];S.labs=S.labs||{};S.days=S.days||{};S.tasks=S.tasks||{};S.q=S.q||{};S.bm=S.bm||[];S.mocks=S.mocks||[];}
+function save(){localStorage.setItem(KEY,JSON.stringify(S))}
+load();
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>/^https?:\/\//i.test(u)?u:'';
+const link=l=>`<a href="${esc(l.u)}" target="_blank" rel="noopener noreferrer">${esc(l.t)}</a>${l.v?'':' <span class="tag unv">unverified</span>'}`;
+const tdone=id=>!!(S.tasks[id]&&S.tasks[id].done);
+function acc(filter){let r=0,w=0;Q.forEach(q=>{if(filter(q)&&S.q[q.id]){r+=S.q[q.id].r;w+=S.q[q.id].w}});return{r,w,p:r+w?Math.round(100*r/(r+w)):null}}
+
+/* ============ VIEWS ============ */
+const TABS=['Today','Syllabus','Labs','Snippets','Quiz','Mock exam','Scenarios','Notes','Bookmarks','Progress','Study order','Question banks'];
+let tab=localStorage.getItem('ccarf-tab')||'Today';
+function nav(){document.getElementById('nav').innerHTML=TABS.map(t=>`<button class="${t===tab?'on':''}" data-t="${t}">${t}</button>`).join('');
+  document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{if(b.dataset.t==='Study order'){location.href='study-order.html';return}if(b.dataset.t==='Question banks'){location.href='qbank.html';return}tab=b.dataset.t;localStorage.setItem('ccarf-tab',tab);render()})}
+function render(){nav();const v=document.getElementById('view');({Today:vToday,Syllabus:vSyl,Labs:vLabs,Snippets:vSnip,Quiz:vQuiz,'Mock exam':vMock,Scenarios:vScen,Notes:vNotes,Bookmarks:vBm,Progress:vProg})[tab](v);window.scrollTo(0,0)}
+
+function curDay(){const d=Math.floor((new Date(new Date().toDateString())-new Date(S.start+'T00:00:00'))/864e5)+1;return d}
+let pickDay=null;
+function vToday(v){
+  const real=curDay();const n=pickDay||Math.min(Math.max(real,1),14);const D=DAYS[n-1];
+  const doneDays=Object.keys(S.days).filter(k=>S.days[k]).length;
+  const tasksDone=TASKS.filter(t=>tdone(t.id)).length;
+  const status=real<1?`Plan starts ${S.start} (in ${1-real} day${1-real===1?'':'s'})`:real>14?`Day ${real}: past the 14-day plan, use the buffer for weak spots`:`Day ${real} of 14`;
+  let links=new Map();D.tasks.forEach(id=>TID[id].links.forEach(l=>links.set(l.u,l)));
+  links.set(L.skprep.u,L.skprep);
+  v.innerHTML=`
+  <h2>Start your day</h2>
+  <div class="card row"><div class="grow"><span class="tag">${esc(status)}</span> <span class="muted">${doneDays} of 14 days done, ${tasksDone} of 30 tasks done</span>
+    <div class="bar" style="margin-top:8px"><i style="width:${Math.round(100*tasksDone/30)}%"></i></div></div>
+    <label class="muted">Plan start <input type="date" id="st" value="${S.start}"></label>
+    <label class="muted">View day <select id="pd">${DAYS.map(d=>`<option value="${d.n}" ${d.n===n?'selected':''}>Day ${d.n}</option>`).join('')}</select></label></div>
+  <div class="card"><h3 style="margin-top:0">Day ${n}: ${esc(D.t)}</h3>
+    <div class="blocks"><div><b>30 min read</b>Study the tasks and guide pages below.</div><div><b>60 min hands-on</b>${esc(D.hands)}</div><div><b>30 min quiz</b>${D.quiz==='mock'?'Mock exam (use the full 120 minutes if you can).':D.quiz==='official'?'Baseline: take the official sample questions.':'Quiz on today\'s tasks, then review the explanations.'}</div></div>
+    <h3>Tasks for today</h3>
+    ${D.tasks.length?`<table>${D.tasks.map(id=>{const t=TID[id];return `<tr><td style="width:36px"><input type="checkbox" data-task="${id}" ${tdone(id)?'checked':''}></td><td><b>${id}</b> ${esc(t.title)}<div class="muted">Guide page ${t.pg}${t.ex?' · '+esc(t.ex):''}</div></td></tr>`}).join('')}</table>`:'<p class="muted">No new tasks. Focus on the mock exam and your gap list.</p>'}
+    <h3>Open your materials</h3>
+    <ul>${[...links.values()].map(l=>`<li>${link(l)}</li>`).join('')}</ul>
+    <div class="row" style="margin-top:12px">
+      <button class="btn solid" id="goquiz">Start today's quiz</button>
+      <label><input type="checkbox" id="dd" ${S.days[n]?'checked':''}> Mark day ${n} done</label></div></div>`;
+  v.querySelector('#st').onchange=e=>{S.start=e.target.value;save();render()};
+  v.querySelector('#pd').onchange=e=>{pickDay=+e.target.value;render()};
+  v.querySelector('#dd').onchange=e=>{S.days[n]=e.target.checked;save();render()};
+  v.querySelectorAll('[data-task]').forEach(c=>c.onchange=()=>{const id=c.dataset.task;S.tasks[id]=Object.assign(S.tasks[id]||{},{done:c.checked});save();render()});
+  v.querySelector('#goquiz').onclick=()=>{
+    quizCfg=D.quiz==='mock'?null:{tasks:D.quiz==='official'?null:D.quiz==='d12'?TASKS.filter(t=>t.d<3).map(t=>t.id):D.tasks,official:D.quiz==='official'};
+    if(!quizCfg){tab='Mock exam'}else{tab='Quiz';quizState=null;startQuiz(quizCfg)}localStorage.setItem('ccarf-tab',tab);render()};
+}
+
+function vSyl(v){
+  v.innerHTML='<h2>Syllabus</h2><p class="muted">30 task statements from the official guide. Tick done, rate your confidence (1 = shaky, 3 = solid). Page numbers refer to the PDF. Your questions and answers are on the Notes tab.</p>'+
+  DOMAINS.map(d=>{const ts=TASKS.filter(t=>t.d===d.id);const dn=ts.filter(t=>tdone(t.id)).length;
+    return `<details ${d.id===1?'open':''}><summary>Domain ${d.id}: ${esc(d.name)} <span class="tag">${d.w}% of exam</span> <span class="tag">${dn}/${ts.length} done</span></summary>
+    <table><tr><th></th><th>Task</th><th>Confidence</th><th>Quiz</th></tr>${ts.map(t=>{const a=acc(q=>q.t===t.id);const c=(S.tasks[t.id]||{}).conf||0;
+      return `<tr><td><input type="checkbox" data-task="${t.id}" ${tdone(t.id)?'checked':''}></td>
+      <td><b>${t.id}</b> ${esc(t.title)}<div class="muted">Guide p.${t.pg}${t.ex?' · '+esc(t.ex):''}${LABOF[t.id]?' · Lab '+LABOF[t.id].join(', '):''}</div><div>${t.links.map(link).join(' · ')}</div></td>
+      <td><select data-conf="${t.id}"><option value="0">–</option>${[1,2,3].map(i=>`<option ${c===i?'selected':''}>${i}</option>`).join('')}</select></td>
+      <td>${a.p===null?'<span class="muted">none yet</span>':a.p+'% ('+(a.r+a.w)+')'}</td></tr>`}).join('')}</table></details>`}).join('')+
+  `<div class="card"><h3 style="margin-top:0">Official starting points</h3><ul>${[L.skcert,L.skfaq,L.skprep,L.skpath].map(l=>`<li>${link(l)}</li>`).join('')}</ul></div>`;
+  v.querySelectorAll('[data-task]').forEach(c=>c.onchange=()=>{const id=c.dataset.task;S.tasks[id]=Object.assign(S.tasks[id]||{},{done:c.checked});save();render()});
+  v.querySelectorAll('[data-conf]').forEach(c=>c.onchange=()=>{const id=c.dataset.conf;S.tasks[id]=Object.assign(S.tasks[id]||{},{conf:+c.value});save()});}
+
+/* ---- Quiz ---- */
+let quizCfg=null,quizState=null;
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function startQuiz(cfg){let pool=Q.filter(q=>cfg.official?q.src==='official':(!cfg.tasks||cfg.tasks.includes(q.t)));
+  if(cfg.weak){pool=pool.filter(q=>{const s=S.q[q.id];return !s||s.w>=s.r})}
+  const mix=q=>{const idx=shuffle(q.o.map((_,i)=>i));return Object.assign({},q,{o:idx.map(i=>q.o[i]),a:idx.indexOf(q.a)})};
+  quizState={list:shuffle(pool).slice(0,cfg.n||pool.length).map(mix),i:0,score:0,answered:false,mock:!!cfg.mock,end:cfg.mock?Date.now()+cfg.mins*60000:0,res:[]}}
+function vQuiz(v){
+  if(!quizState){
+    v.innerHTML=`<h2>Quiz</h2><div class="card"><div class="row">
+      <label>Domain <select id="qd"><option value="0">All</option>${DOMAINS.map(d=>`<option value="${d.id}">${d.id}. ${esc(d.name)}</option>`).join('')}</select></label>
+      <label>Source <select id="qs"><option value="all">All questions</option><option value="official">Official samples only</option><option value="weak">My weak spots</option></select></label>
+      <button class="btn solid" id="qgo">Start</button></div>
+      <p class="muted">${Q.length} questions in the bank (${Q.filter(q=>q.src==='official').length} official samples). Domains 3–5 original questions are coming next.</p></div>`;
+    v.querySelector('#qgo').onclick=()=>{const d=+v.querySelector('#qd').value,s=v.querySelector('#qs').value;
+      startQuiz({tasks:d?TASKS.filter(t=>t.d===d).map(t=>t.id):null,official:s==='official',weak:s==='weak'});
+      if(!quizState.list.length){quizState=null;alert('No questions match that filter yet.');return}render()};return}
+  quizRender(v)}
+function quizRender(v){const s=quizState;
+  if(s.i>=s.list.length){const wrong=s.res.filter(r=>!r.ok);
+    v.innerHTML=`<h2>${s.mock?'Mock exam result':'Quiz result'}</h2><div class="card"><div class="stat"><b>${s.score} / ${s.list.length}</b>${Math.round(100*s.score/s.list.length)}% correct</div>
+    ${s.mock?`<p>Rough scaled-score estimate: <b>${Math.round(100+900*s.score/s.list.length)}</b> (pass mark is 720). This is a simple linear estimate, not the official scaling.</p>`:''}
+    ${wrong.length?`<h3>Review: missed tasks</h3><ul>${[...new Set(wrong.map(r=>r.q.t))].map(id=>`<li><b>${id}</b> ${esc(TID[id].title)}</li>`).join('')}</ul>`:'<p>Clean sweep.</p>'}
+    <button class="btn solid" id="qa">Back</button></div>`;
+    if(s.mock){S.mocks.push({date:new Date().toISOString().slice(0,10),score:s.score,n:s.list.length});save()}
+    v.querySelector('#qa').onclick=()=>{quizState=null;if(s.mock){tab='Mock exam'}render()};return}
+  const q=s.list[s.i];
+  v.innerHTML=`<h2>${s.mock?'Mock exam':'Quiz'} <span class="muted">question ${s.i+1} of ${s.list.length}</span></h2>
+  ${s.mock?`<div class="timer" id="tm"></div>`:''}
+  <div class="card"><span class="tag">Task ${q.t}</span>${q.src==='official'?'<span class="tag">official sample</span>':''}
+  <p style="font-size:17px">${esc(q.q)}</p><div id="opts">${q.o.map((o,i)=>`<button class="opt" data-i="${i}">${'ABCD'[i]}) ${esc(o)}</button>`).join('')}</div>
+  <div id="fb"></div></div>`;
+  if(s.mock){tick(v)}
+  v.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(s.answered)return;s.answered=true;const i=+b.dataset.i,ok=i===q.a;
+    if(ok)s.score++;s.res.push({q,ok});const st=S.q[q.id]=S.q[q.id]||{r:0,w:0};ok?st.r++:st.w++;save();
+    v.querySelectorAll('.opt').forEach((x,j)=>{if(j===q.a)x.classList.add('ok');else if(j===i)x.classList.add('bad')});
+    v.querySelector('#fb').innerHTML=`<div class="expl"><b>${ok?'Correct.':'Not quite.'}</b> ${esc(q.e)}</div><p><button class="btn solid" id="nx">${s.i+1>=s.list.length?'Finish':'Next'}</button></p>`;
+    v.querySelector('#nx').onclick=()=>{s.i++;s.answered=false;quizRender(v)}})}
+let tmr=null;
+function tick(v){clearInterval(tmr);const el=()=>document.getElementById('tm');const f=()=>{if(!el()||!quizState||!quizState.mock){clearInterval(tmr);return}
+  const left=Math.max(0,quizState.end-Date.now());el().textContent='Time left '+Math.floor(left/60000)+':'+String(Math.floor(left/1000)%60).padStart(2,'0');
+  if(left===0){clearInterval(tmr);quizState.i=quizState.list.length;quizRender(v)}};f();tmr=setInterval(f,1000)}
+
+function vMock(v){
+  if(quizState&&quizState.mock){quizRender(v);return}
+  const n=Math.min(60,Q.length),mins=Math.round(n*2);
+  v.innerHTML=`<h2>Mock exam</h2><div class="card"><p>The real exam: 60 multiple-choice questions, 120 minutes, 4 scenarios from a bank of 6, pass mark 720 of 1,000.</p>
+  <p>This mock uses <b>${n}</b> questions from your bank with a ${mins}-minute timer (2 minutes per question). The bank has ${Q.length} questions today, so a full 60-question mock needs domains 3–5 content. The timer will end the attempt automatically.</p>
+  <button class="btn solid" id="mg">Start mock exam</button></div>
+  <div class="card"><h3 style="margin-top:0">Previous attempts</h3>${S.mocks.length?`<table><tr><th>Date</th><th>Score</th><th>Questions</th></tr>${S.mocks.map(m=>`<tr><td>${m.date}</td><td>${m.score} (${Math.round(100*m.score/m.n)}%)</td><td>${m.n}</td></tr>`).join('')}</table>`:'<p class="muted">None yet.</p>'}</div>`;
+  v.querySelector('#mg').onclick=()=>{startQuiz({mock:true,n,mins});render()}}
+
+function vLabs(v){
+  const cnt=(l)=>{let n=0,d=0;l.steps.forEach((_,i)=>{n++;if(S.labs[l.id+'-s'+i])d++});l.breaks.forEach((_,i)=>{n++;if(S.labs[l.id+'-b'+i])d++});l.checks.forEach((_,i)=>{n++;if(S.labs[l.id+'-c'+i])d++});return[d,n]};
+  const box=(k,txt)=>`<tr><td style="width:34px"><input type="checkbox" data-lab="${k}" ${S.labs[k]?'checked':''}></td><td>${txt}</td></tr>`;
+  v.innerHTML=`<h2>Labs: the portfolio desk</h2>
+  <p class="muted">One synthetic use case for every hands-on exercise: fictional tickers, a fake account, simulated orders, no real data and no investment advice. Each lab follows one of the four exercises in the official guide. Run commands from the ClaudeCertifications folder in a terminal.</p>`+
+  LABS.map(l=>{const [d,n]=cnt(l);return `<details ${l.ready?'open':''}><summary>Lab ${l.id}: ${esc(l.t)} <span class="tag">${esc(l.ex)}</span> <span class="tag">${esc(l.day)}</span> <span class="tag">${l.time}</span> ${l.ready?`<span class="tag">${d}/${n} done</span>`:'<span class="tag unv">not built yet</span>'}</summary>
+    ${l.summary?`<p>${esc(l.summary)}</p>`:''}
+    <p>Covers tasks: ${l.tasks.map(id=>`<span class="tag" title="${esc(TID[id].title)}">${id}</span>`).join('')}</p>
+    <p class="muted">Files: ${esc(l.files)}</p>
+    ${l.setup.length?`<h3>Run it</h3><pre style="background:var(--bg);padding:10px;border-radius:8px;overflow:auto;font-size:13px">${l.setup.map(esc).join('\n')}</pre>`:''}
+    ${l.steps.length?`<h3>Steps</h3><table>${l.steps.map((s,i)=>box(l.id+'-s'+i,`<span class="tag">${esc(s[0])}</span> ${esc(s[1])}`)).join('')}</table>`:''}
+    ${l.breaks.length?`<h3>Break it on purpose</h3><table>${l.breaks.map((s,i)=>box(l.id+'-b'+i,`<b>${esc(s[0])}</b><div class="muted">${esc(s[1])}</div>`)).join('')}</table>`:''}
+    <h3>${l.ready?'Done when':'Planned outcomes'}</h3><table>${l.checks.map((s,i)=>l.ready?box(l.id+'-c'+i,esc(s)):`<tr><td></td><td>${esc(s)}</td></tr>`).join('')}</table></details>`}).join('')+pendingHtml(box);
+  v.querySelectorAll('[data-lab]').forEach(c=>c.onchange=()=>{S.labs[c.dataset.lab]=c.checked;save();render()});
+}
+
+function vSnip(v){
+  v.innerHTML=`<h2>Snippets: four ways to use Claude</h2>
+  <p class="muted">Reference only, applied to the portfolio desk. Pick by who should run the loop and where the agent lives. Run commands from the ClaudeCertifications folder.</p>
+  <div class="card"><table><tr><th>You want to</th><th>Use</th><th>In the portfolio desk</th></tr>
+   <tr><td>Call the API from your own code, writing the loop yourself</td><td><b>Client SDK</b></td><td>Portfolio assistant (Lab A)</td></tr>
+   <tr><td>Embed the Claude Code agent in your Python or TypeScript app</td><td><b>Agent SDK</b></td><td>Research desk with subagents (Lab B)</td></tr>
+   <tr><td>Work interactively or script one-off tasks in a terminal</td><td><b>Claude Code CLI</b></td><td>Code review and CI step (Lab C)</td></tr>
+   <tr><td>Have Anthropic host the agent</td><td><b>Managed Agents</b></td><td>Optional, not in the exam guide</td></tr></table></div>`+
+  SNIPS.map((s,i)=>`<details ${i===0?'open':''}><summary>${esc(s.t)} <span class="tag">${esc(s.sub)}</span></summary>
+   <p><b>Portfolio use:</b> ${esc(s.use)}</p>
+   <p class="muted">Exam link: ${esc(s.exam)} · Where: ${esc(s.where)}</p>
+   <p class="muted">Status: ${esc(s.status)}</p>
+   ${s.note?`<div class="expl">${esc(s.note)}</div>`:''}
+   <h3>Run it</h3><pre style="background:var(--bg);padding:10px;border-radius:8px;overflow:auto;font-size:13px">${esc(s.run)}</pre>
+   <h3>Code</h3><pre style="background:var(--bg);padding:10px;border-radius:8px;overflow:auto;font-size:13px">${esc(s.code)}</pre>
+   <p>Docs: ${s.docs.map(link).join(' · ')}</p></details>`).join('');
+}
+
+function vNotes(v){
+  const groups=[{k:'general',l:'General and setup'}];
+  DOMAINS.forEach(d=>{groups.push({k:'d'+d.id,l:`Domain ${d.id}: ${d.name}`});
+    TASKS.filter(t=>t.d===d.id).forEach(t=>groups.push({k:t.id,l:`${t.id} ${t.title}`,sub:true}))});
+  const own=k=>S.un.map((n,i)=>({n,i})).filter(x=>x.n.k===k);
+  const body=groups.map(g=>{
+    const items=(NOTES[g.k]||[]).map(n=>`<div class="nitem"><b>${esc(n[0])}</b><div>${esc(n[1])}</div></div>`).join('')+
+      own(g.k).map(x=>`<div class="nitem"><span class="tag">mine</span> <b>${esc(x.n.q)}</b><div>${esc(x.n.a)}</div><button class="btn small" data-undel="${x.i}">Remove</button></div>`).join('');
+    return items?`<div class="ngroup"><h3 ${g.sub?'style="font-size:15px;margin-left:12px"':''}>${esc(g.l)}</h3>${items}</div>`:''}).join('');
+  v.innerHTML=`<h2>Notes</h2><p class="muted">Questions already asked, with short answers, grouped by domain and task. Search before asking again. New questions are added here as we go; you can add your own too.</p>
+  <p><input type="text" id="ns" placeholder="Search (for example: CLI, API key, hooks)" style="width:100%"></p>
+  <div class="card"><div class="row"><select id="nk">${groups.map(g=>`<option value="${g.k}">${esc(g.l.slice(0,70))}</option>`).join('')}</select>
+   <input type="text" id="nq" placeholder="Question" class="grow"></div>
+   <p><textarea id="na" rows="2" placeholder="Answer or note" style="width:100%"></textarea></p><button class="btn solid" id="nadd">Add note</button></div>
+  <div id="nbody">${body||'<p class="muted">No notes yet.</p>'}</div>`;
+  v.querySelector('#nadd').onclick=()=>{const q=v.querySelector('#nq').value.trim(),a=v.querySelector('#na').value.trim();
+    if(!q||!a){alert('Add both a question and an answer.');return}S.un.push({k:v.querySelector('#nk').value,q,a});save();render()};
+  v.querySelectorAll('[data-undel]').forEach(b=>b.onclick=()=>{S.un.splice(+b.dataset.undel,1);save();render()});
+  const ns=v.querySelector('#ns');
+  ns.oninput=()=>{const q=ns.value.trim().toLowerCase();
+    v.querySelectorAll('.nitem').forEach(el=>{el.style.display=(!q||el.textContent.toLowerCase().includes(q))?'':'none'});
+    v.querySelectorAll('.ngroup').forEach(g=>{g.style.display=[...g.querySelectorAll('.nitem')].some(e=>e.style.display!=='none')?'':'none'})};
+}
+
+function vScen(v){
+  v.innerHTML='<h2>Scenarios</h2><p class="muted">The exam shows 4 of these 6 at random. Domains are from the guide; the task mapping is my suggestion.</p>'+
+  SCEN.map(s=>`<div class="card"><h3 style="margin-top:0">Scenario ${s.n}: ${esc(s.t)}</h3><p>${esc(s.s)}</p>
+  <p class="muted">Primary domains: ${s.d.map(i=>DOMAINS[i-1].name).join(', ')}</p>
+  <p>Study these tasks: ${s.k.map(id=>`<span class="tag" title="${esc(TID[id].title)}">${id} ${esc(TID[id].title.slice(0,48))}…</span>`).join('')}</p></div>`).join('')}
+
+function vBm(v){
+  v.innerHTML=`<h2>My bookmarks</h2><div class="card"><div class="row">
+   <input type="text" id="bt" placeholder="Title"><input type="url" id="bu" placeholder="https://…">
+   <select id="bk"><option value="">Any task</option>${TASKS.map(t=>`<option value="${t.id}">${t.id} ${esc(t.title.slice(0,40))}</option>`).join('')}</select>
+   <input type="text" id="bn" placeholder="Note (optional)" style="flex:1"><button class="btn solid" id="ba">Add</button></div></div>
+  <div class="card">${S.bm.length?`<table><tr><th>Link</th><th>Task</th><th>Note</th><th></th></tr>${S.bm.map((b,i)=>`<tr><td><a href="${esc(b.u)}" target="_blank" rel="noopener noreferrer">${esc(b.t)}</a></td><td>${esc(b.k||'')}</td><td>${esc(b.n||'')}</td><td><button class="btn small" data-del="${i}">Remove</button></td></tr>`).join('')}</table>`:'<p class="muted">Nothing saved yet. Add pages you find useful; they are included in Export.</p>'}</div>`;
+  v.querySelector('#ba').onclick=()=>{const u=safeUrl(v.querySelector('#bu').value.trim()),t=v.querySelector('#bt').value.trim()||u;
+    if(!u){alert('Enter a link starting with http:// or https://');return}
+    S.bm.push({t,u,k:v.querySelector('#bk').value,n:v.querySelector('#bn').value.trim()});save();render()};
+  v.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{S.bm.splice(+b.dataset.del,1);save();render()})}
+
+function vProg(v){
+  const tasksDone=TASKS.filter(t=>tdone(t.id)).length;const all=acc(()=>true);
+  const weak=TASKS.map(t=>({t,a:acc(q=>q.t===t.id),c:(S.tasks[t.id]||{}).conf||0})).filter(x=>(x.a.p!==null&&x.a.p<70)||x.c===1);
+  v.innerHTML=`<h2>Progress</h2><div class="grid">
+   <div class="card stat"><b>${tasksDone}/30</b>tasks done</div>
+   <div class="card stat"><b>${Object.values(S.days).filter(Boolean).length}/14</b>days done</div>
+   <div class="card stat"><b>${all.p===null?'–':all.p+'%'}</b>quiz accuracy (${all.r+all.w} answers)</div>
+   <div class="card stat"><b>${S.mocks.length?Math.max(...S.mocks.map(m=>Math.round(100*m.score/m.n)))+'%':'–'}</b>best mock</div></div>
+  <div class="card"><h3 style="margin-top:0">By domain</h3><table><tr><th>Domain</th><th>Weight</th><th>Tasks done</th><th>Quiz accuracy</th></tr>${DOMAINS.map(d=>{const ts=TASKS.filter(t=>t.d===d.id),a=acc(q=>TID[q.t].d===d.id);
+    return `<tr><td>${d.id}. ${esc(d.name)}</td><td>${d.w}%</td><td>${ts.filter(t=>tdone(t.id)).length}/${ts.length}</td><td>${a.p===null?'–':a.p+'% ('+(a.r+a.w)+')'}</td></tr>`}).join('')}</table></div>
+  <div class="card"><h3 style="margin-top:0">Weak spots</h3>${weak.length?`<ul>${weak.map(x=>`<li><b>${x.t.id}</b> ${esc(x.t.title)} <span class="muted">${x.a.p!==null?x.a.p+'% quiz':''} ${x.c===1?'· confidence 1':''}</span></li>`).join('')}</ul>`:'<p class="muted">Nothing flagged yet (under 70% quiz accuracy or confidence 1).</p>'}</div>
+  <div class="card"><h3 style="margin-top:0">Backup and share</h3><p class="muted">Progress lives in this browser only. Export it to back up or move to another browser. Sharing this file does not share your progress.</p>
+  <div class="row"><button class="btn" id="ex">Export progress</button><label class="btn">Import progress<input type="file" id="im" accept="application/json" class="hide"></label><button class="btn" id="rs">Reset all</button></div></div>`;
+  v.querySelector('#ex').onclick=()=>{const b=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='ccarf-progress-'+new Date().toISOString().slice(0,10)+'.json';a.click()};
+  v.querySelector('#im').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(typeof o!=='object'||!o)throw 0;S=o;save();load();render()}catch(x){alert('That file is not a valid export.')}};r.readAsText(f)};
+  v.querySelector('#rs').onclick=()=>{if(confirm('Erase all progress, quiz history and bookmarks in this browser?')){localStorage.removeItem(KEY);load();render()}}}
+render();
+</script>
+</body>
+</html>

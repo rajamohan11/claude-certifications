@@ -1,0 +1,41 @@
+{
+  "name": "get_financial_metrics",
+  "description": "Returns computed financial metrics for ONE US-listed company from its annual SEC filings (revenue growth, margins, free cash flow margin, debt ratios, returns on capital). Each metric includes its formula, source, period end and a stale flag. Use for questions about a company's financial performance or health. Metrics that need a share price (peRatio, fcfYieldPct, evToEbitda, evToSales, pegRatio, priceToBook) are null with a reason when no price provider is configured. A null value is a normal result, not an error. Data is annual and can lag by up to a year. Do NOT use for macro sector readings (use get_macro_sector_reading) or filing text (use get_filing_section). If metric_ids is omitted, six headline metrics are returned: revenueGrowthYoY, operatingMarginPct, fcfMarginPct, cfoToNetIncome, netDebtToEbitda, roicPct.",
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "ticker": {
+        "type": "string",
+        "pattern": "^[A-Za-z.\\-]{1,10}$",
+        "description": "US ticker symbol, for example MSFT. Case does not matter."
+      },
+      "metric_ids": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 12,
+        "uniqueItems": true,
+        "items": {
+          "type": "string",
+          "enum": [
+            "revenueGrowthYoY", "revenueGrowthDeltaPp", "operatingMarginChangePp", "fcfMarginPct",
+            "cfoToNetIncome", "netDebtToEbitda", "interestCoverage", "shareCountChangePct", "roicPct",
+            "fcfYieldPct", "peRatio", "roeConsistencyPct", "profitableYearsPct", "grossMarginStabilityPp",
+            "debtToEarningsYears", "ownerEarningsYieldPct", "priceToBook", "epvMarginOfSafetyPct",
+            "revenueCagr5yPct", "epsCagr5yPct", "rpoGrowthPct", "grossMarginChangePp", "ruleOf40",
+            "capexToCfo", "sbcPctRevenue", "workingCapitalGapPp", "currentRatio", "intangiblesPctAssets",
+            "debtDueToCash", "earningsCycleRatio", "dividendGrowth5yPct", "pegRatio", "evToEbitda",
+            "evToSales", "dividendYieldPct", "shareholderYieldPct", "operatingMarginPct"
+          ]
+        },
+        "description": "Which metrics to return. Optional; defaults to the six headline metrics."
+      },
+      "cik": {
+        "type": "string",
+        "pattern": "^\\d{1,10}$",
+        "description": "Optional SEC CIK number. Only needed when a reorganized company has no history under its ticker, as the error message will say."
+      }
+    },
+    "required": ["ticker"],
+    "additionalProperties": false
+  }
+}

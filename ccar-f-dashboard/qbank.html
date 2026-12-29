@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>CCAR-F question banks (by domain)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--navy:#001E60;--indigo:#4A12F0;--magenta:#D00AFF;--slate:#4F6193;--teal:#04736C;--orange:#DC3508;--bg:#F6F5FB;--line:#C8C7E2;--night:#28334A}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Outfit',Arial,sans-serif;background:var(--bg);color:var(--night);line-height:1.5}
+header{background:linear-gradient(90deg,var(--navy),var(--indigo) 60%,var(--magenta));color:#fff;padding:18px 28px}
+header h1{margin:0;font-weight:300;font-size:24px}header a{color:#fff}
+main{max-width:860px;margin:0 auto;padding:22px}
+h2{font-weight:300;color:var(--navy);margin:0 0 10px}h3{font-weight:500;color:var(--navy);margin:16px 0 6px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:14px}
+.btn{background:#fff;color:var(--indigo);border:1.5px solid var(--indigo);border-radius:999px;padding:7px 16px;font:inherit;font-weight:600;font-size:12px;letter-spacing:.05em;text-transform:uppercase;cursor:pointer}
+.btn:hover{background:var(--indigo);color:#fff}.btn.solid{background:var(--indigo);color:#fff}.btn[disabled]{opacity:.4;cursor:not-allowed}
+.muted{color:var(--slate);font-size:14px}a{color:var(--indigo)}
+.tag{display:inline-block;font-size:11px;border-radius:999px;padding:1px 9px;background:var(--bg);border:1px solid var(--line);color:var(--slate);margin-right:4px}
+.opt{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:8px;padding:10px 12px;margin:8px 0;font:inherit;color:var(--night);cursor:pointer}
+.opt:hover:not([disabled]){border-color:var(--indigo)}
+.opt.ok{border-color:var(--teal);background:#E8F5F3}.opt.bad{border-color:var(--orange);background:#FDEEE9}.opt.pick{outline:2px solid var(--indigo)}
+.why{display:block;font-size:13px;color:var(--slate);margin-top:4px}
+.bar{height:10px;background:var(--bg);border-radius:6px;overflow:hidden;border:1px solid var(--line)}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--navy),var(--indigo),var(--magenta))}
+table{border-collapse:collapse;width:100%}td,th{padding:7px 8px;border-bottom:1px solid var(--bg);text-align:left;vertical-align:top}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.grow{flex:1}
+label{margin-right:14px}
+.weak{color:var(--orange);font-weight:600}.good{color:var(--teal);font-weight:600}
+</style></head><body>
+<header><h1>CCAR-F question banks by domain</h1><div><a href="index.html">Back to dashboard</a></div></header>
+<main id="app"></main>
+<script>
+/* Domains whose bank file exists. Add 'qbank-dN.js' here as each domain is written. */
+const DOMAINS=[{id:1,name:'Agentic architecture and orchestration',w:27,file:null},{id:2,name:'Tool design and MCP integration',w:18,file:null},{id:3,name:'Claude Code configuration and workflows',w:20,file:'qbank-d3.js'},{id:4,name:'Prompt engineering and structured output',w:20,file:'qbank-d4.js'},{id:5,name:'Context management and reliability',w:15,file:null}];
+const KEY='ccarf-qbank-v1';
+let S;try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}
+const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>/^https:\/\//i.test(u)?u:'#';
+const app=document.getElementById('app');
+let B=null,run=null,timer=null;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const D=()=>{S['d'+B.domain]=S['d'+B.domain]||{attempts:[],missed:[]};return S['d'+B.domain]};
+
+function home(){
+  clearInterval(timer);B=null;run=null;
+  app.innerHTML=`<h2>Pick a domain</h2><p class="muted">Cold test first, read only what you miss, then retake. Each bank is separate. Questions are original practice items, not official exam items.</p>`+
+  DOMAINS.map(d=>{const st=S['d'+d.id];const last=st&&st.attempts.length?st.attempts[st.attempts.length-1]:null;
+   return `<div class="card row"><div class="grow"><b>Domain ${d.id}: ${esc(d.name)}</b> <span class="tag">${d.w}% of exam</span>
+   <div class="muted">${d.file?(last?`Last score ${last.pct}% on ${esc(last.date)} (${st.attempts.length} attempt${st.attempts.length>1?'s':''})`:'Not attempted yet'):'Question bank not written yet'}</div></div>
+   <button class="btn solid" ${d.file?'':'disabled'} data-d="${d.id}">${d.file?'Open':'Coming'}</button></div>`}).join('');
+  app.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>loadDomain(+b.dataset.d));
+}
+function loadDomain(id){
+  const d=DOMAINS.find(x=>x.id===id);const s=document.createElement('script');s.src=d.file;
+  s.onload=()=>{B=window.QBANK;setup()};s.onerror=()=>{app.innerHTML=`<div class="card">Could not load ${esc(d.file)}. Keep it in the same folder as this page.</div>`};
+  document.head.appendChild(s);
+}
+function setup(){
+  const st=D();
+  app.innerHTML=`<p><a href="#" id="bk">All domains</a></p><h2>Domain ${B.domain}: ${esc(B.name)}</h2>
+  <div class="card"><b>${B.qs.length} questions</b> across ${B.tasks.length} tasks. The exam pace is about 2 minutes per question.
+   <div style="margin:12px 0"><b>Tasks</b><br>${B.tasks.map(t=>`<label><input type="checkbox" class="tk" value="${t.id}" checked> ${t.id}</label>`).join('')}</div>
+   <label><input type="checkbox" id="timed"> Timed (2 min per question)</label>
+   <div style="margin-top:12px" class="row"><button class="btn solid" id="go">Start</button>
+   <button class="btn" id="retake" ${st.missed.length?'':'disabled'}>Retake missed only (${st.missed.length})</button>
+   <button class="btn" id="clr" ${st.attempts.length?'':'disabled'}>Clear history</button></div></div>
+  ${st.attempts.length?`<div class="card"><h3 style="margin-top:0">History</h3><table><tr><th>Date</th><th>Score</th><th>Questions</th></tr>${st.attempts.slice().reverse().map(a=>`<tr><td>${esc(a.date)}</td><td>${a.pct}%</td><td>${a.n}${a.retake?' (missed only)':''}</td></tr>`).join('')}</table></div>`:''}
+  <div class="card"><h3 style="margin-top:0">What this domain covers</h3><table>${B.tasks.map(t=>`<tr><td style="width:40px"><b>${t.id}</b></td><td>${esc(t.title)}<div class="muted">${esc(t.focus)}</div></td></tr>`).join('')}</table></div>`;
+  document.getElementById('bk').onclick=e=>{e.preventDefault();home()};
+  document.getElementById('go').onclick=()=>{const on=[...document.querySelectorAll('.tk:checked')].map(x=>x.value);const idx=B.qs.map((q,i)=>i).filter(i=>on.includes(B.qs[i].t));if(!idx.length){alert('Pick at least one task');return}start(idx,document.getElementById('timed').checked,false)};
+  document.getElementById('retake').onclick=()=>start(st.missed.slice(),document.getElementById('timed').checked,true);
+  document.getElementById('clr').onclick=()=>{if(confirm('Clear this domain history?')){S['d'+B.domain]={attempts:[],missed:[]};save();setup()}};
+}
+function start(idx,timed,retake){
+  run={order:shuffle(idx),i:0,ans:{},timed,retake,left:0,done:false};show();
+}
+function show(){
+  clearInterval(timer);
+  if(run.i>=run.order.length)return results();
+  const qi=run.order[run.i],q=B.qs[qi];const opts=shuffle(q.o.map((o,k)=>({t:o[0],w:o[1],ok:k===q.a})));
+  run.cur={qi,opts,answered:false};
+  app.innerHTML=`<div class="row"><span class="tag">Task ${esc(q.t)}</span><span class="muted grow">Question ${run.i+1} of ${run.order.length}</span><span id="tm" class="muted"></span></div>
+  <div class="bar" style="margin:8px 0"><i style="width:${Math.round(100*run.i/run.order.length)}%"></i></div>
+  <div class="card"><div style="font-size:18px">${esc(q.q)}</div>${opts.map((o,k)=>`<button class="opt" data-k="${k}">${esc(o.t)}</button>`).join('')}<div id="fb"></div></div>`;
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(+b.dataset.k));
+  if(run.timed){run.left=120;tick();timer=setInterval(tick,1000)}
+}
+function tick(){const el=document.getElementById('tm');if(!el)return;const m=Math.floor(run.left/60),s=run.left%60;el.textContent=`${m}:${String(s).padStart(2,'0')}`;if(run.left<=0){clearInterval(timer);if(!run.cur.answered)answer(-1)}run.left--}
+function answer(k){
+  if(run.cur.answered)return;run.cur.answered=true;clearInterval(timer);
+  const {qi,opts}=run.cur;const right=k>=0&&opts[k].ok;run.ans[qi]=right;
+  app.querySelectorAll('.opt').forEach((b,j)=>{b.disabled=true;const o=opts[j];if(o.ok)b.classList.add('ok');else if(j===k)b.classList.add('bad');if(j===k)b.classList.add('pick');b.insertAdjacentHTML('beforeend',`<span class="why">${esc(o.w)}</span>`)});
+  document.getElementById('fb').innerHTML=`<p class="${right?'good':'weak'}">${k<0?'Time is up.':right?'Right.':'Not quite.'}</p><button class="btn solid" id="nx">${run.i+1<run.order.length?'Next':'See results'}</button>`;
+  document.getElementById('nx').onclick=()=>{run.i++;show()};
+}
+function results(){
+  const ids=run.order,n=ids.length,r=ids.filter(i=>run.ans[i]).length,pct=Math.round(100*r/n);
+  const by={};ids.forEach(i=>{const t=B.qs[i].t;by[t]=by[t]||{r:0,n:0};by[t].n++;if(run.ans[i])by[t].r++});
+  const missed=ids.filter(i=>!run.ans[i]);const st=D();
+  /* a retake updates the missed list: remove those now right, keep those still wrong */
+  st.missed=run.retake?st.missed.filter(i=>!ids.includes(i)||!run.ans[i]):missed;
+  st.attempts.push({date:new Date().toISOString().slice(0,10),pct,n,retake:run.retake});save();
+  const weak=B.tasks.filter(t=>by[t.id]&&by[t.id].r/by[t.id].n<0.75);
+  app.innerHTML=`<h2>Result: ${r} of ${n} (${pct}%)</h2>
+  <div class="card"><div class="bar"><i style="width:${pct}%"></i></div><p class="muted">The real exam passes at 720 of 1000. Use this as a rough signal, since these are original questions.</p></div>
+  <div class="card"><h3 style="margin-top:0">By task</h3><table>${B.tasks.filter(t=>by[t.id]).map(t=>{const b=by[t.id],p=b.r/b.n;return `<tr><td style="width:40px"><b>${t.id}</b></td><td>${esc(t.title)}</td><td style="width:70px" class="${p<0.75?'weak':'good'}">${b.r}/${b.n}</td></tr>`}).join('')}</table></div>
+  <div class="card"><h3 style="margin-top:0">${weak.length?'Read these first':'No weak tasks'}</h3>${weak.length?weak.map(t=>`<p><b>${t.id}</b> ${esc(t.title)}<br><span class="muted">Know: ${esc(t.focus)}</span><br>${t.links.map(l=>`<a href="${esc(safeUrl(l.u))}" target="_blank" rel="noopener noreferrer">${esc(l.t)}</a>`).join(' · ')}</p>`).join(''):'<p class="muted">Every task is at 75% or better. Move to the next domain, and come back before the full mock.</p>'}</div>
+  <div class="row"><button class="btn solid" id="rt" ${st.missed.length?'':'disabled'}>Retake missed only (${st.missed.length})</button><button class="btn" id="again">Start over</button><button class="btn" id="hm">All domains</button></div>`;
+  document.getElementById('rt').onclick=()=>start(st.missed.slice(),run.timed,true);
+  document.getElementById('again').onclick=setup;document.getElementById('hm').onclick=home;
+}
+const q=new URLSearchParams(location.search).get('d');
+if(q&&DOMAINS.find(d=>d.id===+q&&d.file))loadDomain(+q);else home();
+</script></body></html>
